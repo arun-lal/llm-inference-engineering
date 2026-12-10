@@ -63,6 +63,18 @@ If no cloud/multi-GPU measurements, state the actual hardware and avoid claims o
 
 - [ ] Record the upstream revision, what you adapted and evidence from your own implementation. Check licenses, dependencies and costs before running examples.
 
+## Curated technical reading and course track
+
+Use these selections **within the existing study sessions**, not in addition to the weekly time budget. Estimates are for selected material, not full courses.
+
+1. **Start here:** [Google SRE: Production service best practices](https://sre.google/sre-book/service-best-practices/) — production review checklist (25 min).
+2. **Technical deep dive:** [Google Cloud: efficient frontier of inference](https://cloud.google.com/blog/topics/developers-practitioners/five-techniques-to-reach-the-efficient-frontier-of-llm-inference) — compare optimization levers with your results (25 min).
+3. **Apply:** Write a decision record with evidence, SLOs, limitations and a cost/latency/throughput trade-off.
+
+**Optional:** [Inference Academy](https://inferenceacademy.com/courses) — independent supplementary course catalog; access terms and quality of individual lessons not evaluated.
+
+Sources checked for relevance on 10 December 2026. Course access/registration may vary; no paid course is required. Commands and exercises have not been tested on your hardware.
+
 ## Optional deeper study
 
 [vLLM production stack](https://github.com/vllm-project/production-stack)
