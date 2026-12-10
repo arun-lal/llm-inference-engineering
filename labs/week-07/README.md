@@ -68,6 +68,18 @@ If checkpoint/kernel unsupported, choose a documented compatible pair; never sil
 
 Review licenses and dependencies; pin upstream versions, inspect scripts before running, and do not provision paid infrastructure automatically. Examples are references, not verified executions in your environment.
 
+## Curated technical reading and course track
+
+Use these selections **within the existing study sessions**, not in addition to the weekly time budget. Estimates are for selected material, not full courses.
+
+1. **Start here:** [DeepLearning.AI / Red Hat / vLLM short course](https://www.deeplearning.ai/courses/fast-and-efficient-llm-inference-with-vllm) — selected optimization/quantization lessons (45 min).
+2. **Technical deep dive:** [NVIDIA inference optimization](https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/) — quantization and memory discussion (25 min).
+3. **Apply:** Compare measured memory, quality and latency; separate vendor claims from measurements.
+
+**Optional:** [GPU MODE lectures](https://github.com/gpu-mode/lectures) — quantization/kernel topics.
+
+Sources checked for relevance on 10 December 2026. Course access/registration may vary; no paid course is required. Commands and exercises have not been tested on your hardware.
+
 ## Optional deeper study
 
 [LM Evaluation Harness](https://github.com/EleutherAI/lm-evaluation-harness)
