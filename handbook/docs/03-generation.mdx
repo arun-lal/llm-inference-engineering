@@ -1,0 +1,24 @@
+---
+title: LM head and output selection
+---
+import Playground from '@site/src/components/Playground';
+
+After L blocks, the final hidden tensor remains [B,S,D]. The last prompt position predicts the first response token. The LM head projects [B,D] to [B,Vocab], producing logits. It may share embedding weights.
+
+$$
+p_i=\frac{\exp(z_i/T)}{\sum_j\exp(z_j/T)}
+$$
+
+Greedy selects the highest logit. Temperature controls distribution sharpness; lower is more concentrated. Top-k keeps k highest candidates. Top-p keeps the smallest sorted prefix whose cumulative probability reaches p. Sampling draws from the renormalized remaining distribution. Implementations can vary in filtering order. Temperature zero is generally handled as greedy, not division by zero.
+
+Example logits: The 8.2, Sunlight 7.1, It 6.5, Because 6.0, Blue 4.2, Banana -2.1. A toy six-token distribution is not the full model vocabulary.
+
+Autoregressive generation: prompt → The → sky → appears → blue … until EOS, stop condition or length limit. A real tokenizer may split these pieces differently.
+
+### Interactive sampling explorer
+
+<Playground section="sampling" height={660} />
+
+### Interactive generation explorer
+
+<Playground section="generation" height={480} />
