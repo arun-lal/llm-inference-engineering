@@ -1,0 +1,42 @@
+---
+title: Prefill, decode and KV caching
+---
+import Playground from '@site/src/components/Playground';
+
+```mermaid
+flowchart LR
+ P[All prompt tokens] --> F[Prefill: parallel causal forward]
+ F --> C[(Per-layer K and V)]
+ F --> T[First generated token]
+ T --> D[Decode: newest token Q K V]
+ C --> D
+ D --> C
+ D --> T
+```
+
+Prefill processes prompt positions in parallel and produces logits for the first output. Decode feeds the most recently selected token, computes its new Q/K/V at each layer, and attends to cached K/V plus its own. Earlier queries are unnecessary: earlier outputs have already been computed. Earlier hidden states do not change under causal attention when tokens are appended. Cache entries are per layer; they are not model weights or an answer database.
+
+Without caching a naive forward recomputes the growing prefix. With caching the new query still attends to the entire allowed prefix, so attention work per decode step grows with context length for full attention.
+
+Raw KV bytes for full attention = 2 × layers × batch × cached length × KV heads × head dimension × bytes per element. Example: 32 layers, 8 KV heads, head dimension 128, BF16, batch 1, 8192 tokens = 1 GiB. With 32 KV heads = 4 GiB. This excludes weights, activations, allocation overhead and quantization metadata. For variable lengths use total cached token count rather than B×S.
+
+```python
+# Conceptual generation loop; actual APIs require positions/masks.
+logits, cache = model.forward(prompt_ids, use_cache=True)
+for _ in range(max_new_tokens):
+    token = sample(logits[:, -1, :])
+    if token == eos_id:
+        break
+    stream(token)
+    logits, cache = model.forward(token, past_key_values=cache, use_cache=True)
+```
+
+Prefill is often compute-intensive; decode is often bandwidth-bound, especially at low batch sizes. Measure rather than assume. TTFT includes queueing and prefill; TPOT measures average time per subsequent output token; ITL measures individual gaps.
+
+### Interactive cache explorer
+
+<Playground section="cache" height={480} />
+
+### Interactive memory explorer
+
+<Playground section="memory" height={660} />
