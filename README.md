@@ -1,2 +1,251 @@
-# llm-inference-engineering
-Hands-on inference engineering roadmap covering LLM serving, Kubernetes, GPU optimization, distributed inference, benchmarking and production AI infrastructure.
+# LLM Inference Engineering
+
+A hands-on 12-week roadmap to build, benchmark and operate a production-style LLM inference platform. The goal is to understand inference performance and infrastructure, not simply deploy a model.
+
+**Status:** 0/12 weeks complete. Suggested pace: 5–7 hours/week. Advance when exit criteria are met.
+
+## Target architecture
+
+```mermaid
+flowchart TD
+  A[API clients / RAG / agents] --> B[Authenticated gateway]
+  B --> C[Inference-aware router]
+  C --> D[vLLM GPU replicas]
+  D --> E[Kubernetes GPU nodes]
+  D -. metrics .-> F[Prometheus / Grafana / DCGM]
+  G[Helm / Terraform / CI-CD] --> E
+```
+
+Start with one model on one GPU. Add complexity only when justified by experiments.
+
+## Progress tracker
+
+- [ ] Week 1: Inference fundamentals
+- [ ] Week 2: vLLM and benchmarking
+- [ ] Week 3: Docker and API serving
+- [ ] Week 4: Kubernetes and GPU scheduling
+- [ ] Week 5: Observability
+- [ ] Week 6: Reliability and autoscaling
+- [ ] Week 7: Quantization and memory
+- [ ] Week 8: Caching and runtime comparison
+- [ ] Week 9: KServe
+- [ ] Week 10: llm-d and distributed inference
+- [ ] Week 11: Azure AKS and DevOps
+- [ ] Week 12: Capstone
+
+## Prerequisites
+
+- Git, Python, Docker, kubectl, Helm, kind or Minikube.
+- Supported NVIDIA GPU for real GPU benchmarks; CPU/mock serving is fine for infrastructure labs.
+- Choose a small instruction-tuned open-weight model, e.g. Qwen2.5-0.5B-Instruct, after checking license and hardware requirements.
+- Pin runtime versions, container tags and model revisions.
+- Set a GPU spending limit; do not commit credentials, private datasets or weights.
+
+## Weekly labs
+
+### Week 1 — Inference fundamentals
+
+**Study:** Tokenization, attention, prefill/decode, KV cache, memory bandwidth
+
+- [ ] Read the concepts and official documentation.
+- [ ] Implement: Run a small Transformers model; implement token-by-token generation; compare prompt lengths; estimate weights and KV-cache memory.
+- [ ] Record commands, versions, measurements, failures and lessons.
+- [ ] Commit code and results.
+
+**Exit criterion:** Baseline Python script and explanation of bottlenecks.
+
+**Resource:** https://huggingface.co/docs/transformers/
+
+### Week 2 — vLLM and benchmarking
+
+**Study:** PagedAttention, continuous batching, scheduling, streaming
+
+- [ ] Read the concepts and official documentation.
+- [ ] Implement: Launch vLLM on a supported GPU; query OpenAI-compatible endpoints; benchmark concurrency 1, 4, 8, 16 with fixed workloads.
+- [ ] Record commands, versions, measurements, failures and lessons.
+- [ ] Commit code and results.
+
+**Exit criterion:** Raw benchmark results and baseline report.
+
+**Resource:** https://docs.vllm.ai/
+
+### Week 3 — Docker and API serving
+
+**Study:** GPU containers, model caching, API contracts
+
+- [ ] Read the concepts and official documentation.
+- [ ] Implement: Run official vLLM container; mount model cache; test health, streaming, invalid requests, timeouts and shutdown; document reproducible launch.
+- [ ] Record commands, versions, measurements, failures and lessons.
+- [ ] Commit code and results.
+
+**Exit criterion:** Container launch configuration and smoke tests.
+
+**Resource:** https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/
+
+### Week 4 — Kubernetes and GPU scheduling
+
+**Study:** Deployments, Services, probes, GPU requests, taints, Helm
+
+- [ ] Read the concepts and official documentation.
+- [ ] Implement: Practice on kind with a mock backend; on GPU cluster configure device plugin/operator, deploy vLLM with startup/readiness probes and cache; test Helm rollback.
+- [ ] Record commands, versions, measurements, failures and lessons.
+- [ ] Commit code and results.
+
+**Exit criterion:** Helm deployment and successful API test.
+
+**Resource:** https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/
+
+### Week 5 — Observability
+
+**Study:** Prometheus, Grafana, DCGM, SLOs
+
+- [ ] Read the concepts and official documentation.
+- [ ] Implement: Scrape vLLM and GPU metrics; build dashboards for TTFT, TPOT, throughput, queue depth, VRAM and utilization; correlate with load.
+- [ ] Record commands, versions, measurements, failures and lessons.
+- [ ] Commit code and results.
+
+**Exit criterion:** Dashboard JSON, screenshots and bottleneck analysis.
+
+**Resource:** https://docs.nvidia.com/datacenter/cloud-native/gpu-telemetry/latest/dcgm-exporter.html
+
+### Week 6 — Reliability and autoscaling
+
+**Study:** Backpressure, retries, HPA/KEDA, node scaling
+
+- [ ] Read the concepts and official documentation.
+- [ ] Implement: Test burst traffic, pod loss, cancellation and overload; configure bounded concurrency; measure recovery and cold starts; try queue-based scaling.
+- [ ] Record commands, versions, measurements, failures and lessons.
+- [ ] Commit code and results.
+
+**Exit criterion:** Load/failure report and capacity limits.
+
+**Resource:** https://keda.sh/docs/
+
+### Week 7 — Quantization and memory
+
+**Study:** BF16/FP16, AWQ/GPTQ, context length, quality
+
+- [ ] Read the concepts and official documentation.
+- [ ] Implement: Compare supported precision and quantized checkpoints under identical workload; sweep context/concurrency; test quality with fixed evaluation set.
+- [ ] Record commands, versions, measurements, failures and lessons.
+- [ ] Commit code and results.
+
+**Exit criterion:** Quality-memory-latency trade-off report.
+
+**Resource:** https://docs.vllm.ai/
+
+### Week 8 — Caching and runtime comparison
+
+**Study:** Prefix caching, scheduling, SGLang
+
+- [ ] Read the concepts and official documentation.
+- [ ] Implement: Compare shared vs unique prompts, cold vs warm cache and scheduler settings; benchmark vLLM versus SGLang with matched hardware/model/precision.
+- [ ] Record commands, versions, measurements, failures and lessons.
+- [ ] Commit code and results.
+
+**Exit criterion:** Controlled comparison and recommendations.
+
+**Resource:** https://github.com/sgl-project/sglang
+
+### Week 9 — KServe
+
+**Study:** Model-serving control plane, LLMInferenceService
+
+- [ ] Read the concepts and official documentation.
+- [ ] Implement: Check version compatibility; deploy a supported model service; test discovery, readiness and rollout; compare with direct Helm.
+- [ ] Record commands, versions, measurements, failures and lessons.
+- [ ] Commit code and results.
+
+**Exit criterion:** Deployment and architecture decision record.
+
+**Resource:** https://kserve.github.io/website/
+
+### Week 10 — llm-d and distributed inference
+
+**Study:** Tensor/pipeline parallelism, cache-aware routing, prefill/decode disaggregation
+
+- [ ] Read the concepts and official documentation.
+- [ ] Implement: Study llm-d; if budget permits, deploy multiple GPU replicas and compare routing under shared-prefix workload; examine NCCL and interconnect. Otherwise document architecture/simulation explicitly.
+- [ ] Record commands, versions, measurements, failures and lessons.
+- [ ] Commit code and results.
+
+**Exit criterion:** Distributed experiment or clearly labeled architecture study.
+
+**Resource:** https://github.com/llm-d/llm-d
+
+### Week 11 — Azure AKS and DevOps
+
+**Study:** Terraform, GPU pools, GitHub Actions, OIDC
+
+- [ ] Read the concepts and official documentation.
+- [ ] Implement: Check quota and cost; provision smallest viable cluster; automate lint, tests and Helm rendering; deploy authenticated endpoint; test rollback and teardown.
+- [ ] Record commands, versions, measurements, failures and lessons.
+- [ ] Commit code and results.
+
+**Exit criterion:** Infrastructure code and CI/CD workflow.
+
+**Resource:** https://learn.microsoft.com/azure/aks/gpu-cluster
+
+### Week 12 — Capstone
+
+**Study:** End-to-end production-style inference platform
+
+- [ ] Read the concepts and official documentation.
+- [ ] Implement: Integrate gateway, vLLM, Kubernetes, observability and benchmark tooling; rerun baseline and optimized variants; publish architecture, quickstart, demo, runbook and limitations.
+- [ ] Record commands, versions, measurements, failures and lessons.
+- [ ] Commit code and results.
+
+**Exit criterion:** Reproducible project and engineering case study.
+
+**Resource:** https://github.com/vllm-project/production-stack
+
+## Benchmark protocol
+
+Record GPU model/count, VRAM, driver/CUDA, runtime and model revisions, dtype, context length, cache state, request arrival pattern, prompt/output length, concurrency, repetitions and failures. Warm up before measurement; repeat at least three times where practical. Compare equivalent workloads and retain raw data.
+
+| Metric | Meaning |
+|---|---|
+| TTFT | Time to first generated token |
+| TPOT | Time per output token after first token |
+| ITL | Inter-token latency |
+| E2E p95/p99 | Tail request latency |
+| Throughput | Aggregate output tokens/s; report input separately |
+| Goodput | Successful requests/s meeting SLOs |
+| GPU utilization / VRAM | Hardware activity and memory pressure |
+| Cost per million output tokens | Hourly cost × 1,000,000 / (3600 × sustained output tokens/s) |
+
+## Repository structure (populate during labs)
+
+```text
+README.md
+labs/week-01/ ... week-12/
+serving/
+helm/
+observability/
+benchmarks/
+distributed/
+infra/
+reports/
+.github/workflows/
+```
+
+## Learning workflow
+
+Read → predict → implement → measure → explain → commit. Record architecture decisions and mark tasks complete only when evidence exists. No implementation or benchmark is claimed complete yet.
+
+## Cost and security guardrails
+
+Use local CPU Kubernetes for infrastructure exercises and short-lived rented GPUs for real performance tests. Check pricing and quota before provisioning; budget alerts are not hard spending caps. Shut down and delete billable resources after experiments. Use authenticated private endpoints, synthetic/public prompts and no sensitive logs.
+
+## Additional resources
+
+- [Inside vLLM](https://vllm.ai/blog/2025-09-05-anatomy-of-vllm)
+- [PagedAttention paper](https://arxiv.org/abs/2309.06180)
+- [vLLM benchmarks](https://docs.vllm.ai/en/latest/benchmarking/cli/)
+- [NVIDIA GPU Operator](https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/)
+- [Gateway API Inference Extension](https://github.com/kubernetes-sigs/gateway-api-inference-extension)
+- [KAITO](https://github.com/kaito-project/kaito)
+
+## Portfolio outcome
+
+A reproducible inference platform, measured latency/throughput/cost trade-offs, GPU monitoring, deployment automation and a technical case study. This is a learning project, not a claim of production readiness.
