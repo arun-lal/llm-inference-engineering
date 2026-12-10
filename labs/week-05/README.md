@@ -1,0 +1,67 @@
+# Week 5 — Observability
+
+[Course home](../../README.md) · [Previous week](../week-04/README.md) · [Next week](../week-06/README.md)
+
+## Goal
+
+Connect user-visible latency to model and hardware behavior.
+
+**Prerequisite:** Complete the previous week's core deliverables or explicitly document missing hardware.
+
+## Follow this order — required track
+
+Do not start optional readings until these sessions are complete. Split sessions across days as needed; estimates exclude unexpected setup/debugging.
+
+### Session 1 (45 min)
+
+- [ ] Read [vLLM metrics](https://docs.vllm.ai/en/latest/design/metrics/) and identify counter, gauge, histogram and units; inspect /metrics for actual metric names.
+- [ ] Save notes and evidence before moving on.
+
+### Session 2 (60 min)
+
+- [ ] Study [Prometheus querying](https://prometheus.io/docs/prometheus/latest/querying/basics/) and [DCGM exporter](https://docs.nvidia.com/datacenter/cloud-native/gpu-telemetry/latest/dcgm-exporter.html). Learn rate() and histogram_quantile().
+- [ ] Save notes and evidence before moving on.
+
+### Session 3 (120 min)
+
+- [ ] Install Prometheus/Grafana in lab cluster or local Compose; configure scrape targets for vLLM and DCGM on GPU. Build panels for p95 TTFT, TPOT, output token rate, running/waiting requests, KV cache usage, GPU activity and framebuffer memory.
+- [ ] Save notes and evidence before moving on.
+
+### Session 4 (90 min)
+
+- [ ] Run Week 2 load sweep. Annotate traffic changes and identify where queue grows; define provisional TTFT/TPOT SLOs from baseline, and add an alert for sustained queue or errors. Export dashboard JSON.
+- [ ] Save notes and evidence before moving on.
+
+## Deliverables
+
+- [ ] `dashboard.json`
+- [ ] `prometheus-config.yaml`
+- [ ] `observations.md`
+
+## Acceptance checks
+
+- [ ] All four sessions attempted in sequence; any blocked steps explicitly labeled.
+- [ ] Commands/configuration, versions, device and results recorded; no invented metrics.
+- [ ] Rerun the main exercise from a clean environment or document why it cannot be rerun.
+- [ ] Answer the questions below in your own words.
+- [ ] Commit deliverables and update the root progress checkbox only after completion.
+
+## Self-test / interview practice
+
+- Why use rate on counters?
+- Why not average p95 across pods?
+- What does high GPU utilization not tell you?
+
+## Troubleshooting and constraints
+
+If metrics are missing, inspect raw scrape endpoint, target status and version-specific labels. Mock GPU metrics must be marked synthetic. Use only public/synthetic data, keep credentials outside Git, and tear down paid resources after testing. Check command flags against the pinned installed version; documentation evolves.
+
+## Optional deeper study
+
+[Grafana documentation](https://grafana.com/docs/)
+
+## Study log
+
+| Date | What I tried | Evidence | What I learned / blocker |
+|---|---|---|---|
+| | | | |
