@@ -1,0 +1,16 @@
+---
+title: Production optimization map
+---
+| Technique | Purpose |
+|---|---|
+| FlashAttention | Tiled exact attention, less intermediate memory traffic |
+| PagedAttention | Block-based KV allocation, less fragmentation |
+| Continuous batching | Admit/finish requests dynamically |
+| Prefix caching | Reuse exact shared prompt KV states |
+| GQA/MQA | Fewer KV heads |
+| Quantization | Lower weight/cache precision, memory and potentially latency |
+| Speculative decoding | Propose multiple tokens and verify with target model |
+| Chunked prefill | Schedule prompt chunks alongside decoding |
+| Tensor parallelism | Split within layers |
+| Pipeline parallelism | Split layer groups |
+| CUDA Graphs | Reduce repeated kernel launch overhead |
