@@ -1,0 +1,25 @@
+---
+title: Revision and practical labs
+---
+Open the [interactive companion](./playground) locally in a browser after downloading it. It is a standalone HTML file with no external dependencies. GitHub's file viewer does not execute its JavaScript.
+
+Suggested exercises: print actual tokenizer IDs, inspect tensor shapes, implement causal attention in PyTorch, compare cached and uncached logits within numerical tolerance, measure TTFT/TPOT and VRAM across context lengths, and compare measured KV size against formula. Use the existing [Week 1 lab](https://github.com/arun-lal/llm-inference-engineering/blob/main/labs/week-01/README.md).
+
+Self-test: Why cache K/V rather than Q? Why can a causal prefix be reused? Why is training parallel? What changes in cross-attention? Why are decoder-only models not always faster?
+
+## References
+
+- [Attention Is All You Need](https://arxiv.org/abs/1706.03762)
+- [BERT](https://arxiv.org/abs/1810.04805)
+- [T5](https://arxiv.org/abs/1910.10683)
+- [GPT-3 / few-shot learning](https://arxiv.org/abs/2005.14165)
+- [RoFormer / RoPE](https://arxiv.org/abs/2104.09864)
+- [GQA](https://arxiv.org/abs/2305.13245)
+- [FlashAttention](https://arxiv.org/abs/2205.14135)
+- [PagedAttention](https://arxiv.org/abs/2309.06180)
+- [TrOCR](https://arxiv.org/abs/2109.10282)
+- [Whisper](https://arxiv.org/abs/2212.04356)
+- [The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/)
+- [Stanford CS336](https://cs336.stanford.edu/)
+- [Hugging Face Transformers](https://huggingface.co/docs/transformers/)
+- [vLLM documentation](https://docs.vllm.ai/)
