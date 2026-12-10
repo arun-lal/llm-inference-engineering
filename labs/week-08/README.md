@@ -56,6 +56,17 @@ Do not start optional readings until these sessions are complete. Split sessions
 
 Avoid cache contamination across repeats; restart or use distinct prefixes. If second runtime unsupported, report that constraint. Use only public/synthetic data, keep credentials outside Git, and tear down paid resources after testing. Check command flags against the pinned installed version; documentation evolves.
 
+## Hands-on reference repository / playbook
+
+**Primary reference (use during the existing implementation session):** [vLLM production stack tutorials](https://github.com/vllm-project/production-stack/blob/main/tutorials/README.md)
+
+- [ ] Study Offload KV Cache as an extension to your prefix-cache experiment; distinguish prefix reuse from cache offloading. Do not mix the two optimizations in a single controlled comparison.
+- [ ] Record the upstream URL, commit/tag used, what you adapted, and what you learned. Keep your own implementation and measured evidence.
+
+**Optional extension (only after completing the core lab):** [Nano-vLLM](https://github.com/GeeeekExplorer/nano-vllm) — inspect prefix-cache implementation; [SGLang](https://github.com/sgl-project/sglang) — official runtime source and examples.
+
+Review licenses and dependencies; pin upstream versions, inspect scripts before running, and do not provision paid infrastructure automatically. Examples are references, not verified executions in your environment.
+
 ## Optional deeper study
 
 [LMCache](https://github.com/LMCache/LMCache)
