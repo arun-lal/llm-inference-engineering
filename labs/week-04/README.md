@@ -56,6 +56,17 @@ Do not start optional readings until these sessions are complete. Split sessions
 
 Do not install GPU Operator into a CPU-only kind cluster expecting GPU support; use mock values. Inspect events and node allocatable. Use only public/synthetic data, keep credentials outside Git, and tear down paid resources after testing. Check command flags against the pinned installed version; documentation evolves.
 
+## Hands-on reference repository / playbook
+
+**Primary reference (use during the existing implementation session):** [Minimal Helm Installation](https://github.com/vllm-project/production-stack/blob/main/tutorials/01-minimal-helm-installation.md)
+
+- [ ] Follow the minimal deployment on compatible GPU infrastructure, then compare chart values and generated manifests with your own chart. Use a mock backend if GPU is unavailable.
+- [ ] Record the upstream URL, commit/tag used, what you adapted, and what you learned. Keep your own implementation and measured evidence.
+
+**Optional extension (only after completing the core lab):** [Production stack tutorial index](https://github.com/vllm-project/production-stack/blob/main/tutorials/README.md) — Kubernetes setup and persistent volume guides.
+
+Review licenses and dependencies; pin upstream versions, inspect scripts before running, and do not provision paid infrastructure automatically. Examples are references, not verified executions in your environment.
+
 ## Optional deeper study
 
 [Kubernetes Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
