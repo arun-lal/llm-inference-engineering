@@ -67,6 +67,18 @@ If GPU passthrough is unavailable, test API contract using a mock backend; mark 
 
 Review licenses and dependencies; pin upstream versions, inspect scripts before running, and do not provision paid infrastructure automatically. Examples are references, not verified executions in your environment.
 
+## Curated technical reading and course track
+
+Use these selections **within the existing study sessions**, not in addition to the weekly time budget. Estimates are for selected material, not full courses.
+
+1. **Start here:** [Red Hat Get started with vLLM](https://developers.redhat.com/index.php/learn/openshift-ai/get-started-vllm) — serving/API lesson (30–45 min).
+2. **Technical deep dive:** [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/) — installation and runtime configuration for your OS (30 min).
+3. **Apply:** Turn the example into a pinned container launch and smoke tests.
+
+**Optional:** [vLLM course](https://www.deeplearning.ai/courses/fast-and-efficient-llm-inference-with-vllm) — deployment lesson.
+
+Sources checked for relevance on 10 December 2026. Course access/registration may vary; no paid course is required. Commands and exercises have not been tested on your hardware.
+
 ## Optional deeper study
 
 [Docker GPU docs](https://docs.docker.com/engine/containers/resource_constraints/)
