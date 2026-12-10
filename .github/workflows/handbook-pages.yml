@@ -24,6 +24,8 @@ jobs:
       - name: Validate static site
         run: |
           node --check visual-handbook/app.js
+          node --check visual-handbook/visuals.js
+          node --check visual-handbook/premium.js
           node --check visual-handbook/chapters.js
           node -e "global.window={};require('./visual-handbook/chapters.js');if(window.CHAPTERS.length!==8||window.CHAPTERS.some(c=>!c.slug||!c.body))process.exit(1)"
           test -s visual-handbook/index.html
