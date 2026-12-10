@@ -67,6 +67,18 @@ If CRDs or gateway are missing, verify version compatibility and controller logs
 
 Review licenses and dependencies; pin upstream versions, inspect scripts before running, and do not provision paid infrastructure automatically. Examples are references, not verified executions in your environment.
 
+## Curated technical reading and course track
+
+Use these selections **within the existing study sessions**, not in addition to the weekly time budget. Estimates are for selected material, not full courses.
+
+1. **Start here:** [Red Hat: llm-d Kubernetes-native distributed inferencing](https://developers.redhat.com/articles/2025/05/20/llm-d-kubernetes-native-distributed-inferencing) — architecture overview (25 min).
+2. **Technical deep dive:** [Google Cloud: GKE Inference Gateway GA](https://cloud.google.com/blog/products/ai-machine-learning/gke-inference-gateway-and-quickstart-are-ga) — inference-specific routing and deployment concepts (25 min).
+3. **Apply:** Contrast gateway/router, KServe control plane and vLLM runtime; proceed with KServe official tutorial already linked.
+
+**Optional:** [llm-d blog](https://llm-d.ai/blog/tags/blog) — select control-plane articles only.
+
+Sources checked for relevance on 10 December 2026. Course access/registration may vary; no paid course is required. Commands and exercises have not been tested on your hardware.
+
 ## Optional deeper study
 
 [KServe configuration](https://kserve.github.io/website/docs/model-serving/generative-inference/llmisvc/llmisvc-configuration)
