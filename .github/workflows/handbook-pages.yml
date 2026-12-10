@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'site/**'
       - 'visual-handbook/**'
       - '.github/workflows/handbook-pages.yml'
   workflow_dispatch:
@@ -16,29 +17,46 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Validate static site
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Validate chapter source
+        working-directory: .
         run: |
-          node --check visual-handbook/app.js
-          node --check visual-handbook/visuals.js
-          node --check visual-handbook/premium.js
           node --check visual-handbook/chapters.js
           node -e "global.window={};require('./visual-handbook/chapters.js');if(window.CHAPTERS.length!==8||window.CHAPTERS.some(c=>!c.slug||!c.body))process.exit(1)"
-          test -s visual-handbook/index.html
-          test -s visual-handbook/playground.html
-      - name: Preserve chapter deep links
+      - run: npm ci
+      - name: Build static export
+        env:
+          PAGES_BASE_PATH: /llm-inference-engineering
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: npx next build
+      - name: Keep old links working
         run: |
-          for slug in tokens transformer generation kv-cache architectures decoder-only optimizations labs playground; do
-            mkdir -p "visual-handbook/$slug"
-            printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../#%s"><a href="../#%s">Open chapter</a>' "$slug" "$slug" > "visual-handbook/$slug/index.html"
+          # the previous site, kept for its playground until it is ported
+          mkdir -p out/classic && cp -r ../visual-handbook/. out/classic/
+          # /tokens/ style deep links from the previous site
+          for slug in tokens transformer generation kv-cache architectures decoder-only optimizations labs; do
+            # each lands on its section in chapter 1
+            for dir in "out/$slug"; do
+              mkdir -p "$dir"
+              to="$(realpath --relative-to="$dir" out/llm-inference/$slug)/"
+              printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=%s"><link rel="canonical" href="%s"><a href="%s">Open section</a>' "$to" "$to" "$to" > "$dir/index.html"
+            done
           done
+          mkdir -p out/playground
+          printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../classic/playground.html"><a href="../classic/playground.html">Open playground</a>' > out/playground/index.html
+          test -s out/index.html && test -s out/llm-inference/index.html && test -s out/llm-inference/kv-cache/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: visual-handbook
+          path: site/out
   deploy:
     needs: build
     runs-on: ubuntu-latest

@@ -169,8 +169,9 @@ conda-meta/
 # Rope project settings
 .ropeproject
 
-# mkdocs/Zensical documentation
-/site
+# site/ is the Next.js handbook (not mkdocs output); .taste-skill/ is a local design-check workspace
+.taste-skill/
+site/out/
 
 # mypy
 .mypy_cache/
