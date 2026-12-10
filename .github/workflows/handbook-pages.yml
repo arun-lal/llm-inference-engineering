@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'handbook/**'
+      - 'visual-handbook/**'
       - '.github/workflows/handbook-pages.yml'
   workflow_dispatch:
 permissions:
@@ -16,19 +16,27 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: handbook
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install
-      - run: npm run build
+      - name: Validate static site
+        run: |
+          node --check visual-handbook/app.js
+          node --check visual-handbook/chapters.js
+          node -e "global.window={};require('./visual-handbook/chapters.js');if(window.CHAPTERS.length!==8||window.CHAPTERS.some(c=>!c.slug||!c.body))process.exit(1)"
+          test -s visual-handbook/index.html
+          test -s visual-handbook/playground.html
+      - name: Preserve chapter deep links
+        run: |
+          for slug in tokens transformer generation kv-cache architectures decoder-only optimizations labs playground; do
+            mkdir -p "visual-handbook/$slug"
+            printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../#%s"><a href="../#%s">Open chapter</a>' "$slug" "$slug" > "visual-handbook/$slug/index.html"
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: handbook/build
+          path: visual-handbook
   deploy:
     needs: build
     runs-on: ubuntu-latest
@@ -36,8 +44,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v5
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
