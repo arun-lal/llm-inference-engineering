@@ -20,18 +20,18 @@ Start with one model on one GPU. Add complexity only when justified by experimen
 
 ## Progress tracker
 
-- [ ] Week 1: Inference fundamentals
-- [ ] Week 2: vLLM and benchmarking
-- [ ] Week 3: Docker and API serving
-- [ ] Week 4: Kubernetes and GPU scheduling
-- [ ] Week 5: Observability
-- [ ] Week 6: Reliability and autoscaling
-- [ ] Week 7: Quantization and memory
-- [ ] Week 8: Caching and runtime comparison
-- [ ] Week 9: KServe
-- [ ] Week 10: llm-d and distributed inference
-- [ ] Week 11: Azure AKS and DevOps
-- [ ] Week 12: Capstone
+- [ ] [Week 1: Inference fundamentals](labs/week-01/README.md)
+- [ ] [Week 2: vLLM and benchmarking](labs/week-02/README.md)
+- [ ] [Week 3: Docker and API serving](labs/week-03/README.md)
+- [ ] [Week 4: Kubernetes and GPU scheduling](labs/week-04/README.md)
+- [ ] [Week 5: Observability](labs/week-05/README.md)
+- [ ] [Week 6: Reliability and autoscaling](labs/week-06/README.md)
+- [ ] [Week 7: Quantization and memory](labs/week-07/README.md)
+- [ ] [Week 8: Caching and runtime comparison](labs/week-08/README.md)
+- [ ] [Week 9: KServe](labs/week-09/README.md)
+- [ ] [Week 10: llm-d and distributed inference](labs/week-10/README.md)
+- [ ] [Week 11: Azure AKS and DevOps](labs/week-11/README.md)
+- [ ] [Week 12: Capstone](labs/week-12/README.md)
 
 ## Prerequisites
 
@@ -40,6 +40,10 @@ Start with one model on one GPU. Add complexity only when justified by experimen
 - Choose a small instruction-tuned open-weight model, e.g. Qwen2.5-0.5B-Instruct, after checking license and hardware requirements.
 - Pin runtime versions, container tags and model revisions.
 - Set a GPU spending limit; do not commit credentials, private datasets or weights.
+
+## How to study without getting lost
+
+Start with [Week 1](labs/week-01/README.md). Each week has four ordered sessions, time estimates, required readings, exercises, deliverables, self-test questions and optional deeper study. Do the required track first; do not collect more tutorials. Keep a single study log in that week's directory. If blocked by hardware, use the documented fallback and record the limitation. Resume unfinished work before starting another module. Typical pace: 5–7 hours/week, flexible around work.
 
 ## Weekly labs
 
