@@ -56,6 +56,17 @@ Do not start optional readings until these sessions are complete. Split sessions
 
 If GPU passthrough is unavailable, test API contract using a mock backend; mark it as mock. Use only public/synthetic data, keep credentials outside Git, and tear down paid resources after testing. Check command flags against the pinned installed version; documentation evolves.
 
+## Hands-on reference repository / playbook
+
+**Primary reference (use during the existing implementation session):** [vLLM production stack tutorials](https://github.com/vllm-project/production-stack/blob/main/tutorials/README.md)
+
+- [ ] Read Basic vLLM Configuration and Load Model from Persistent Volume; adapt model/cache settings to your Docker launch, but defer the Helm deployment to Week 4.
+- [ ] Record the upstream URL, commit/tag used, what you adapted, and what you learned. Keep your own implementation and measured evidence.
+
+**Optional extension (only after completing the core lab):** [Hands-On LLM Serving and Optimization code](https://github.com/orca3/llm-model-inference) — chapter 3 serving examples.
+
+Review licenses and dependencies; pin upstream versions, inspect scripts before running, and do not provision paid infrastructure automatically. Examples are references, not verified executions in your environment.
+
 ## Optional deeper study
 
 [Docker GPU docs](https://docs.docker.com/engine/containers/resource_constraints/)
