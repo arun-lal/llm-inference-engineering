@@ -1,0 +1,67 @@
+# Week 9 — KServe
+
+[Course home](../../README.md) · [Previous week](../week-08/README.md) · [Next week](../week-10/README.md)
+
+## Goal
+
+Understand what a model-serving control plane adds beyond Helm.
+
+**Prerequisite:** Complete the previous week's core deliverables or explicitly document missing hardware.
+
+## Follow this order — required track
+
+Do not start optional readings until these sessions are complete. Split sessions across days as needed; estimates exclude unexpected setup/debugging.
+
+### Session 1 (45 min)
+
+- [ ] Read [LLMInferenceService overview](https://kserve.github.io/website/docs/model-serving/generative-inference/llmisvc/llmisvc-overview). Distinguish standard InferenceService from LLMInferenceService.
+- [ ] Save notes and evidence before moving on.
+
+### Session 2 (60 min)
+
+- [ ] Read [installation guide](https://kserve.github.io/website/docs/admin-guide/kubernetes-deployment-llmisvc). Select a released compatible KServe/Kubernetes/Gateway stack; do not mix next and stable documentation.
+- [ ] Save notes and evidence before moving on.
+
+### Session 3 (120 min)
+
+- [ ] Follow the [first LLM tutorial](https://kserve.github.io/website/docs/getting-started/genai-first-llmisvc), starting CPU quickstart if GPU unavailable. Inspect CRDs, events, generated Deployments and routing resources; test endpoint.
+- [ ] Save notes and evidence before moving on.
+
+### Session 4 (90 min)
+
+- [ ] Compare custom resource workflow with your Week 4 chart. Change a supported model configuration and watch reconciliation; document rollback path and dependency overhead.
+- [ ] Save notes and evidence before moving on.
+
+## Deliverables
+
+- [ ] `kserve-manifest.yaml`
+- [ ] `deployment-notes.md`
+- [ ] `adr-kserve.md`
+
+## Acceptance checks
+
+- [ ] All four sessions attempted in sequence; any blocked steps explicitly labeled.
+- [ ] Commands/configuration, versions, device and results recorded; no invented metrics.
+- [ ] Rerun the main exercise from a clean environment or document why it cannot be rerun.
+- [ ] Answer the questions below in your own words.
+- [ ] Commit deliverables and update the root progress checkbox only after completion.
+
+## Self-test / interview practice
+
+- What is a reconciliation loop?
+- What does KServe provision for you?
+- When is plain Kubernetes preferable?
+
+## Troubleshooting and constraints
+
+If CRDs or gateway are missing, verify version compatibility and controller logs before changing manifests. Use only public/synthetic data, keep credentials outside Git, and tear down paid resources after testing. Check command flags against the pinned installed version; documentation evolves.
+
+## Optional deeper study
+
+[KServe configuration](https://kserve.github.io/website/docs/model-serving/generative-inference/llmisvc/llmisvc-configuration)
+
+## Study log
+
+| Date | What I tried | Evidence | What I learned / blocker |
+|---|---|---|---|
+| | | | |
