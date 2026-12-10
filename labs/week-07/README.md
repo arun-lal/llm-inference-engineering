@@ -57,6 +57,17 @@ Do not start optional readings until these sessions are complete. Split sessions
 
 If checkpoint/kernel unsupported, choose a documented compatible pair; never silently compare different models. Use only public/synthetic data, keep credentials outside Git, and tear down paid resources after testing. Check command flags against the pinned installed version; documentation evolves.
 
+## Hands-on reference repository / playbook
+
+**Primary reference (use during the existing implementation session):** [LLM Compressor](https://github.com/vllm-project/llm-compressor)
+
+- [ ] Select a compatible quantization example from the pinned release; inspect calibration and recipe configuration. If GPU capacity allows, reproduce it on a small model and compare quality and performance.
+- [ ] Record the upstream URL, commit/tag used, what you adapted, and what you learned. Keep your own implementation and measured evidence.
+
+**Optional extension (only after completing the core lab):** [vLLM guided course](https://www.deeplearning.ai/courses/fast-and-efficient-llm-inference-with-vllm) — quantization and benchmarking lessons.
+
+Review licenses and dependencies; pin upstream versions, inspect scripts before running, and do not provision paid infrastructure automatically. Examples are references, not verified executions in your environment.
+
 ## Optional deeper study
 
 [LM Evaluation Harness](https://github.com/EleutherAI/lm-evaluation-harness)
