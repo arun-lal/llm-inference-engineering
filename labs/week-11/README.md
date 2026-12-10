@@ -57,6 +57,12 @@ Do not start optional readings until these sessions are complete. Split sessions
 
 Budget alerts do not cap spending. Keep state protected, never commit secrets; do not apply on employer subscriptions. Use only public/synthetic data, keep credentials outside Git, and tear down paid resources after testing. Check command flags against the pinned installed version; documentation evolves.
 
+## Hands-on reference repository / playbook
+
+**Primary:** [Azure Samples AKS Labs — KAITO workshop](https://azure-samples.github.io/aks-labs/docs/ai-workloads-on-aks/kaito-workspace-headlamp/). Compare GPU provisioning and managed monitoring with your Terraform/Helm design; execute only with approved budget. Optional: [Dynamo on AKS](https://github.com/maljazaery/Dynamo_on_AKS), community architecture reference.
+
+- [ ] Record the upstream revision, what you adapted and evidence from your own implementation. Check licenses, dependencies and costs before running examples.
+
 ## Optional deeper study
 
 [Azure pricing calculator](https://azure.microsoft.com/pricing/calculator/)
