@@ -67,6 +67,18 @@ Check hardware topology and network; stop before provisioning expensive nodes un
 
 Review licenses and dependencies; pin upstream versions, inspect scripts before running, and do not provision paid infrastructure automatically. Examples are references, not verified executions in your environment.
 
+## Curated technical reading and course track
+
+Use these selections **within the existing study sessions**, not in addition to the weekly time budget. Estimates are for selected material, not full courses.
+
+1. **Start here:** [Red Hat: Advanced distributed inference deployment patterns](https://developers.redhat.com/articles/2026/06/24/optimizing-distributed-ai-inference-advanced-deployment-patterns) — disaggregation, cache, speculative decoding (40 min).
+2. **Technical deep dive:** [llm-d P/D disaggregation guide](https://llm-d.ai/docs/well-lit-paths/foundations/pd-disaggregation) — topology and prerequisites (30 min).
+3. **Apply:** Draw data paths, predict transfer overhead, and compare routing under shared and unique prefixes. Use simulation when GPU budget blocks real tests.
+
+**Optional:** [Red Hat: KV-cache-aware routing](https://developers.redhat.com/articles/2025/10/07/master-kv-cache-aware-routing-llm-d-efficient-ai-inference) and [NVIDIA: disaggregated inference on Kubernetes](https://developer.nvidia.com/blog/deploying-disaggregated-llm-inference-workloads-on-kubernetes/).
+
+Sources checked for relevance on 10 December 2026. Course access/registration may vary; no paid course is required. Commands and exercises have not been tested on your hardware.
+
 ## Optional deeper study
 
 [DistServe paper](https://arxiv.org/abs/2401.09670)
