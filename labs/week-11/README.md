@@ -63,6 +63,18 @@ Budget alerts do not cap spending. Keep state protected, never commit secrets; d
 
 - [ ] Record the upstream revision, what you adapted and evidence from your own implementation. Check licenses, dependencies and costs before running examples.
 
+## Curated technical reading and course track
+
+Use these selections **within the existing study sessions**, not in addition to the weekly time budget. Estimates are for selected material, not full courses.
+
+1. **Start here:** [Microsoft Learn: Deploy applications to AKS](https://learn.microsoft.com/en-us/training/modules/deploy-apps-azure-kubernetes-service/) — selected deployment exercises (45 min).
+2. **Technical deep dive:** [AKS Terraform quickstart](https://learn.microsoft.com/en-us/azure/aks/learn/quick-kubernetes-deploy-terraform) — configuration and plan (30 min).
+3. **Apply:** Adapt sample Terraform and CI to the existing lab; do not apply without explicit budget.
+
+**Optional:** [Microsoft Learn: GitHub Actions CD](https://learn.microsoft.com/en-us/training/modules/github-actions-cd/) and [Deploy and monitor AKS](https://learn.microsoft.com/en-us/training/paths/deploy-monitor-apps-azure-kubernetes-service/).
+
+Sources checked for relevance on 10 December 2026. Course access/registration may vary; no paid course is required. Commands and exercises have not been tested on your hardware.
+
 ## Optional deeper study
 
 [Azure pricing calculator](https://azure.microsoft.com/pricing/calculator/)
