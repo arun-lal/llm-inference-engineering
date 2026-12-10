@@ -1,0 +1,32 @@
+---
+title: Three architecture families
+---
+import Playground from '@site/src/components/Playground';
+
+| Architecture | Attention | Typical examples | Tasks |
+|---|---|---|---|
+| Encoder-only | Bidirectional self-attention | BERT, RoBERTa, SBERT | Embeddings, classification, reranking |
+| Encoder-decoder | Encoder bidirectional, decoder causal, cross-attention | T5, BART, Whisper, TrOCR | Translation, summarization, speech, OCR |
+| Decoder-only | Causal self-attention | GPT-style, Llama, Mistral | General-purpose generation |
+
+```mermaid
+flowchart LR
+ subgraph Encoder-only
+ A[Text] --> B[Encoder] --> C[Representations / task head]
+ end
+ subgraph Encoder-decoder
+ D[Source] --> E[Encoder] --> F[Decoder cross-attention]
+ G[Previous target tokens] --> F --> H[Next target token]
+ end
+ subgraph Decoder-only
+ I[Prompt + generated prefix] --> J[Decoder stack] --> K[Next token]
+ end
+```
+
+In cross-attention, Q is projected from decoder states, K/V from encoder states. Each target query can see all unmasked source positions. For translation, encode "The sky is blue", then decode "Der Himmel ist blau". TrOCR uses image patches in a vision encoder and a text decoder; Whisper uses audio features. A standard encoder-decoder can cache fixed source cross-attention K/V as well as growing target self-attention K/V.
+
+RAG typically uses an embedding model → vector retrieval → optional reranker → generative decoder-only model. Embedding architecture varies by model.
+
+### Interactive attention explorer
+
+<Playground section="attention" height={480} />
