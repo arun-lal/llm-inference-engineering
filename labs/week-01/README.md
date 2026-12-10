@@ -56,6 +56,17 @@ Do not start optional readings until these sessions are complete. Split sessions
 
 If the model does not fit, lower context length or use a smaller model; do not change precision mid-comparison. Use only public/synthetic data, keep credentials outside Git, and tear down paid resources after testing. Check command flags against the pinned installed version; documentation evolves.
 
+## Hands-on reference repository / playbook
+
+**Primary reference (use during the existing implementation session):** [LLMs from Scratch — KV cache lab](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/03_kv-cache/README.md)
+
+- [ ] Work through the cache implementation and compare it with the Week 1 Transformers baseline. Use the existing chapter code, then explain which computation is avoided.
+- [ ] Record the upstream URL, commit/tag used, what you adapted, and what you learned. Keep your own implementation and measured evidence.
+
+**Optional extension (only after completing the core lab):** [Learn LLM inference from scratch](https://github.com/xinbetween/learn-llm-inference-from-scratch) — community course; use selected attention/cache exercises only.
+
+Review licenses and dependencies; pin upstream versions, inspect scripts before running, and do not provision paid infrastructure automatically. Examples are references, not verified executions in your environment.
+
 ## Optional deeper study
 
 [PyTorch installation](https://pytorch.org/get-started/locally/) · [Attention Is All You Need](https://arxiv.org/abs/1706.03762)
