@@ -45,6 +45,35 @@ Start with one model on one GPU. Add complexity only when justified by experimen
 
 Start with [Week 1](labs/week-01/README.md). Each week has four ordered sessions, time estimates, required readings, exercises, deliverables, self-test questions and optional deeper study. Do the required track first; do not collect more tutorials. Keep a single study log in that week's directory. If blocked by hardware, use the documented fallback and record the limitation. Resume unfinished work before starting another module. Typical pace: 5–7 hours/week, flexible around work.
 
+## Course phases and weekly rhythm
+
+| Phase | Weeks | Focus |
+|---|---|---|
+| 1 | 1–2 | Inference foundations |
+| 2 | 3–4 | Serving infrastructure |
+| 3 | 5–6 | Operational engineering |
+| 4 | 7–8 | Performance engineering |
+| 5 | 9–10 | Distributed inference |
+| 6 | 11–12 | Cloud and production engineering |
+
+Suggested rhythm: Tuesday 60 minutes theory; Thursday 60 minutes preparation; Saturday 120 minutes implementation; Sunday 120 minutes experiments and commits. Adjust to the weekly session estimates.
+
+## Curated hands-on repositories
+
+Each weekly README contains a primary reference exercise and optional extension. Use these within the existing sessions, not as a second curriculum.
+
+| Reference | Weeks | Purpose |
+|---|---|---|
+| [LLMs from Scratch — KV cache](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/03_kv-cache/README.md) | 1 | Implement cache |
+| [Nano-vLLM](https://github.com/GeeeekExplorer/nano-vllm) | 2, 8 | Read engine internals |
+| [vLLM production stack tutorials](https://github.com/vllm-project/production-stack/blob/main/tutorials/README.md) | 3–6, 8, 12 | Deployment and operations reference |
+| [LLM Compressor](https://github.com/vllm-project/llm-compressor) | 7 | Quantization |
+| [KServe tutorials](https://kserve.github.io/website/docs/model-serving/generative-inference/llmisvc/tutorials) | 9 | Serving manifests |
+| [llm-d benchmarking workshop](https://github.com/llm-d/llm-d-benchmark/blob/main/docs/tutorials/kubecon/README.md) | 10 | Distributed benchmarks |
+| [Azure AKS Labs](https://azure-samples.github.io/aks-labs/docs/ai-workloads-on-aks/kaito-workspace-headlamp/) | 11 | Azure deployment playbook |
+
+References reviewed December 2026; lab execution is not yet validated. Pin compatible releases and do not blindly run GPU provisioning scripts.
+
 ## Weekly labs
 
 ### Week 1 — Inference fundamentals
