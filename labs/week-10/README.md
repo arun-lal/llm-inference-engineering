@@ -56,6 +56,17 @@ Do not start optional readings until these sessions are complete. Split sessions
 
 Check hardware topology and network; stop before provisioning expensive nodes unless budget is explicit. Use only public/synthetic data, keep credentials outside Git, and tear down paid resources after testing. Check command flags against the pinned installed version; documentation evolves.
 
+## Hands-on reference repository / playbook
+
+**Primary reference (use during the existing implementation session):** [llm-d benchmarking workshop](https://github.com/llm-d/llm-d-benchmark/blob/main/docs/tutorials/kubecon/README.md)
+
+- [ ] Read the standalone versus disaggregated deployment workflow and workload harness. Adapt the experiment design to your small hardware or simulation; do not launch the tutorial's large-model GPU topology blindly.
+- [ ] Record the upstream URL, commit/tag used, what you adapted, and what you learned. Keep your own implementation and measured evidence.
+
+**Optional extension (only after completing the core lab):** [llm-d benchmark harness](https://github.com/llm-d/llm-d-benchmark) — inspect setup, workload and output conventions.
+
+Review licenses and dependencies; pin upstream versions, inspect scripts before running, and do not provision paid infrastructure automatically. Examples are references, not verified executions in your environment.
+
 ## Optional deeper study
 
 [DistServe paper](https://arxiv.org/abs/2401.09670)
