@@ -1,1 +1,1 @@
-export default {handbook: ['index',{type:'category',label:'Foundations',items:['01-tokens','02-transformer','03-generation','05-architectures','06-decoder-only']},{type:'category',label:'Inference engineering',items:['04-kv-cache','07-optimizations','08-labs']},'playground']};
+export default {handbook: ['index',{type:'category',label:'Foundations',items:['tokens','transformer','generation','architectures','decoder-only']},{type:'category',label:'Inference engineering',items:['kv-cache','optimizations','labs']},'playground']};
