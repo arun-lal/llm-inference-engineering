@@ -67,6 +67,18 @@ Do not install GPU Operator into a CPU-only kind cluster expecting GPU support; 
 
 Review licenses and dependencies; pin upstream versions, inspect scripts before running, and do not provision paid infrastructure automatically. Examples are references, not verified executions in your environment.
 
+## Curated technical reading and course track
+
+Use these selections **within the existing study sessions**, not in addition to the weekly time budget. Estimates are for selected material, not full courses.
+
+1. **Start here:** [Learn Kubernetes Basics](https://kubernetes.io/docs/tutorials/kubernetes-basics/) — deploy, expose, scale and update (60 min refresher).
+2. **Technical deep dive:** [GPU scheduling](https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/) — extended resources and node selection (20 min).
+3. **Apply:** Deploy mock service locally, then adapt Helm to the GPU workload.
+
+**Optional:** [Microsoft Learn: develop and deploy applications on Kubernetes](https://learn.microsoft.com/en-us/training/paths/develop-deploy-applications-kubernetes/).
+
+Sources checked for relevance on 10 December 2026. Course access/registration may vary; no paid course is required. Commands and exercises have not been tested on your hardware.
+
 ## Optional deeper study
 
 [Kubernetes Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
