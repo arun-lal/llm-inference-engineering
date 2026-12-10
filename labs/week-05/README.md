@@ -67,6 +67,18 @@ If metrics are missing, inspect raw scrape endpoint, target status and version-s
 
 Review licenses and dependencies; pin upstream versions, inspect scripts before running, and do not provision paid infrastructure automatically. Examples are references, not verified executions in your environment.
 
+## Curated technical reading and course track
+
+Use these selections **within the existing study sessions**, not in addition to the weekly time budget. Estimates are for selected material, not full courses.
+
+1. **Start here:** [Prometheus Getting Started](https://prometheus.io/docs/prometheus/latest/getting_started/) — scrape and query tutorial (30 min).
+2. **Technical deep dive:** [Grafana Fundamentals](https://grafana.com/tutorials/grafana-fundamentals/) — data sources, dashboards and Explore (45 min).
+3. **Apply:** Replace sample metrics with vLLM metrics; export dashboard and explain a latency spike.
+
+**Optional:** [Grafana + Prometheus first dashboards](https://grafana.com/docs/grafana/latest/fundamentals/getting-started/first-dashboards/get-started-grafana-prometheus/).
+
+Sources checked for relevance on 10 December 2026. Course access/registration may vary; no paid course is required. Commands and exercises have not been tested on your hardware.
+
 ## Optional deeper study
 
 [Grafana documentation](https://grafana.com/docs/)
