@@ -67,6 +67,18 @@ Cap load and test only your own service. Verify external metric values before re
 
 Review licenses and dependencies; pin upstream versions, inspect scripts before running, and do not provision paid infrastructure automatically. Examples are references, not verified executions in your environment.
 
+## Curated technical reading and course track
+
+Use these selections **within the existing study sessions**, not in addition to the weekly time budget. Estimates are for selected material, not full courses.
+
+1. **Start here:** [Google SRE: Handling Overload](https://sre.google/sre-book/handling-overload/) — capacity, throttling and overload behavior (35 min).
+2. **Technical deep dive:** [Google SRE: Service Best Practices](https://sre.google/sre-book/service-best-practices/) — overload and failures (20 min).
+3. **Apply:** Translate reading into queue bounds, retry policy and fault-injection tests; assess goodput.
+
+**Optional:** [Google SRE book](https://sre.google/sre-book/table-of-contents/) — Addressing Cascading Failures.
+
+Sources checked for relevance on 10 December 2026. Course access/registration may vary; no paid course is required. Commands and exercises have not been tested on your hardware.
+
 ## Optional deeper study
 
 [Google SRE book](https://sre.google/sre-book/table-of-contents/)
