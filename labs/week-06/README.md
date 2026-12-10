@@ -56,6 +56,17 @@ Do not start optional readings until these sessions are complete. Split sessions
 
 Cap load and test only your own service. Verify external metric values before relying on autoscaling. Use only public/synthetic data, keep credentials outside Git, and tear down paid resources after testing. Check command flags against the pinned installed version; documentation evolves.
 
+## Hands-on reference repository / playbook
+
+**Primary reference (use during the existing implementation session):** [vLLM production stack](https://github.com/vllm-project/production-stack)
+
+- [ ] Inspect its routing and deployment configuration. Compare its request dispatch with your bounded-concurrency implementation and document overload behavior; keep HPA/KEDA docs as primary scaling guidance.
+- [ ] Record the upstream URL, commit/tag used, what you adapted, and what you learned. Keep your own implementation and measured evidence.
+
+**Optional extension (only after completing the core lab):** [AKS LLM platform](https://github.com/adminless-io/aks-llm-platform) — community Terraform/KEDA example; review configuration only, do not provision resources.
+
+Review licenses and dependencies; pin upstream versions, inspect scripts before running, and do not provision paid infrastructure automatically. Examples are references, not verified executions in your environment.
+
 ## Optional deeper study
 
 [Google SRE book](https://sre.google/sre-book/table-of-contents/)
