@@ -1,0 +1,67 @@
+# Week 6 — Reliability and autoscaling
+
+[Course home](../../README.md) · [Previous week](../week-05/README.md) · [Next week](../week-07/README.md)
+
+## Goal
+
+Find saturation and demonstrate recovery.
+
+**Prerequisite:** Complete the previous week's core deliverables or explicitly document missing hardware.
+
+## Follow this order — required track
+
+Do not start optional readings until these sessions are complete. Split sessions across days as needed; estimates exclude unexpected setup/debugging.
+
+### Session 1 (45 min)
+
+- [ ] Read [HPA](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/) and [KEDA](https://keda.sh/docs/). Distinguish workload replicas from node provisioning.
+- [ ] Save notes and evidence before moving on.
+
+### Session 2 (60 min)
+
+- [ ] Design steady, burst and overload workloads. Set a provisional latency SLO and maximum inflight requests; define timeout and retry budgets. Avoid retrying partial streams automatically.
+- [ ] Save notes and evidence before moving on.
+
+### Session 3 (120 min)
+
+- [ ] Implement async load driver or reuse vLLM bench; test controlled pod deletion, request cancellation, burst above capacity and invalid requests. Record failed/timeout requests and time to recovery.
+- [ ] Save notes and evidence before moving on.
+
+### Session 4 (90 min)
+
+- [ ] Configure HPA external/custom metrics or KEDA Prometheus scaler with a version-compatible metric adapter. Observe scale-up/down and cold start; if only one GPU, test replica logic on mock pods and explain capacity constraints.
+- [ ] Save notes and evidence before moving on.
+
+## Deliverables
+
+- [ ] `load-test.py`
+- [ ] `scaler.yaml`
+- [ ] `failure-report.md`
+
+## Acceptance checks
+
+- [ ] All four sessions attempted in sequence; any blocked steps explicitly labeled.
+- [ ] Commands/configuration, versions, device and results recorded; no invented metrics.
+- [ ] Rerun the main exercise from a clean environment or document why it cannot be rerun.
+- [ ] Answer the questions below in your own words.
+- [ ] Commit deliverables and update the root progress checkbox only after completion.
+
+## Self-test / interview practice
+
+- Why is CPU utilization a weak GPU scaling signal?
+- How does retry amplification happen?
+- What is the difference between goodput and throughput?
+
+## Troubleshooting and constraints
+
+Cap load and test only your own service. Verify external metric values before relying on autoscaling. Use only public/synthetic data, keep credentials outside Git, and tear down paid resources after testing. Check command flags against the pinned installed version; documentation evolves.
+
+## Optional deeper study
+
+[Google SRE book](https://sre.google/sre-book/table-of-contents/)
+
+## Study log
+
+| Date | What I tried | Evidence | What I learned / blocker |
+|---|---|---|---|
+| | | | |
