@@ -1,0 +1,67 @@
+# Week 8 — Caching and SGLang
+
+[Course home](../../README.md) · [Previous week](../week-07/README.md) · [Next week](../week-09/README.md)
+
+## Goal
+
+Measure workload-dependent optimization and runtime choices.
+
+**Prerequisite:** Complete the previous week's core deliverables or explicitly document missing hardware.
+
+## Follow this order — required track
+
+Do not start optional readings until these sessions are complete. Split sessions across days as needed; estimates exclude unexpected setup/debugging.
+
+### Session 1 (45 min)
+
+- [ ] Read [vLLM benchmark guide](https://docs.vllm.ai/en/latest/benchmarking/cli/) prefix cache section and [SGLang benchmark documentation](https://github.com/sgl-project/sglang/blob/main/docs/docs/developer_guide/bench_serving.mdx).
+- [ ] Save notes and evidence before moving on.
+
+### Session 2 (60 min)
+
+- [ ] Construct two workloads with equal token lengths: shared long system prefix and unique prefixes. Define cold-cache reset and warm-cache procedure, verify actual hits using metrics.
+- [ ] Save notes and evidence before moving on.
+
+### Session 3 (120 min)
+
+- [ ] Run vLLM with prefix caching enabled/disabled using flags confirmed in vllm serve --help. Compare TTFT and goodput under both workloads. Sweep one scheduler parameter independently.
+- [ ] Save notes and evidence before moving on.
+
+### Session 4 (120 min)
+
+- [ ] Install compatible SGLang separately and run the same model and workload on the same hardware. Use identical generation settings and measure client-side latency consistently. Record differences in runtime defaults.
+- [ ] Save notes and evidence before moving on.
+
+## Deliverables
+
+- [ ] `workloads.jsonl`
+- [ ] `experiment-configs/`
+- [ ] `cache-report.md`
+
+## Acceptance checks
+
+- [ ] All four sessions attempted in sequence; any blocked steps explicitly labeled.
+- [ ] Commands/configuration, versions, device and results recorded; no invented metrics.
+- [ ] Rerun the main exercise from a clean environment or document why it cannot be rerun.
+- [ ] Answer the questions below in your own words.
+- [ ] Commit deliverables and update the root progress checkbox only after completion.
+
+## Self-test / interview practice
+
+- When does prefix caching help?
+- Why might cache hits not improve decode?
+- How do you make a fair runtime comparison?
+
+## Troubleshooting and constraints
+
+Avoid cache contamination across repeats; restart or use distinct prefixes. If second runtime unsupported, report that constraint. Use only public/synthetic data, keep credentials outside Git, and tear down paid resources after testing. Check command flags against the pinned installed version; documentation evolves.
+
+## Optional deeper study
+
+[LMCache](https://github.com/LMCache/LMCache)
+
+## Study log
+
+| Date | What I tried | Evidence | What I learned / blocker |
+|---|---|---|---|
+| | | | |
