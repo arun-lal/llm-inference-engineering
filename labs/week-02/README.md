@@ -68,6 +68,18 @@ If CUDA or wheels fail, use a matching supported image. Without GPU, study sched
 
 Review licenses and dependencies; pin upstream versions, inspect scripts before running, and do not provision paid infrastructure automatically. Examples are references, not verified executions in your environment.
 
+## Curated technical reading and course track
+
+Use these selections **within the existing study sessions**, not in addition to the weekly time budget. Estimates are for selected material, not full courses.
+
+1. **Start here:** [DeepLearning.AI / Red Hat / vLLM short course](https://www.deeplearning.ai/courses/fast-and-efficient-llm-inference-with-vllm) — inference basics, serving and benchmarking lessons (60–90 min, selected).
+2. **Technical deep dive:** [Inside vLLM](https://vllm.ai/blog/2025-09-05-anatomy-of-vllm) — engine/scheduler/KV blocks (30 min).
+3. **Apply:** Use the course notebook or your own GPU baseline; explain continuous batching and plot metrics.
+
+**Optional:** [Red Hat Get started with vLLM](https://developers.redhat.com/index.php/learn/openshift-ai/get-started-vllm).
+
+Sources checked for relevance on 10 December 2026. Course access/registration may vary; no paid course is required. Commands and exercises have not been tested on your hardware.
+
 ## Optional deeper study
 
 [vLLM metrics](https://docs.vllm.ai/en/latest/design/metrics/)
