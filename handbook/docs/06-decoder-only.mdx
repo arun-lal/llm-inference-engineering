@@ -1,0 +1,40 @@
+---
+title: Why decoder-only became attractive
+---
+import Playground from '@site/src/components/Playground';
+
+- **Uniform stack:** no distinct encoder or cross-attention subsystem; prompt and continuation share parameters. This simplifies architectural and serving interfaces, not necessarily parameter count or FLOPs.
+- **Raw-text training:** next-token targets come from shifting text by one position. No task labels or corruption scheme required. Encoder-decoder models can also learn self-supervised objectives (T5 span corruption).
+- **Dense supervision:** predictions for all eligible positions can be computed in parallel with a causal mask and teacher forcing. Both architectures can train in parallel; only inference is sequential by default.
+- **Unified tasks:** translation, classification, code and answers become continuations. Instruction following and tool calling generally require post-training and runtime orchestration.
+- **In-context learning:** examples in a prompt can adapt behavior without updating weights. Not exclusive to decoder-only.
+- **Append-only chat:** system, user, assistant, tool calls and results become one templated sequence.
+- **Prefix cache reuse:** if exact token prefix, positions, model and cache configuration match, previous states remain valid. A bidirectional encoder generally needs re-encoding when source tokens are appended. With a fixed source, encoder-decoder caching works well.
+- **Ecosystem:** common inference engines and distributed GPU kernels are extensively optimized for decoder-only workloads; this is partly an adoption advantage rather than an inherent theorem.
+
+Training objective:
+
+$$
+P(x_{1:n})=\prod_{t=1}^nP(x_t\mid x_{<t}),\qquad
+\mathcal L=-\sum_t\log P(x_t\mid x_{<t})
+$$
+
+Teacher forcing example: input [The, sky, is, blue] → targets [sky, is, blue, because] in one training forward pass. During inference only the next sampled token is available.
+
+Few-shot example: "Incorrect invoice → Billing; cannot reset password → Account; charged twice →" predicts Billing. No gradient updates occur.
+
+### Computational trade-offs
+
+For S source tokens and T target positions, count allowed query-key pairs per attention head: encoder S² per layer, decoder self-attention T(T+1)/2 per layer, cross-attention ST per decoder layer. Decoder-only full sequence uses (S+T)(S+T+1)/2 per layer. These simplified counts omit exact boundary shifts and all MLP, projection, memory and hardware costs. Equal layer counts do not imply equal parameters. A 16+16 encoder-decoder only executes 16 decoder layers during generation, while a 32-layer decoder-only executes all 32. Neither is universally faster. Fixed-source tasks and different modalities can favor encoder-decoder designs.
+
+### Interactive training explorer
+
+<Playground section="training" height={480} />
+
+### Interactive prefix explorer
+
+<Playground section="prefix" height={480} />
+
+### Interactive architecture workload explorer
+
+<Playground section="cost" height={480} />
