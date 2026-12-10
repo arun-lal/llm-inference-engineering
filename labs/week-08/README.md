@@ -67,6 +67,18 @@ Avoid cache contamination across repeats; restart or use distinct prefixes. If s
 
 Review licenses and dependencies; pin upstream versions, inspect scripts before running, and do not provision paid infrastructure automatically. Examples are references, not verified executions in your environment.
 
+## Curated technical reading and course track
+
+Use these selections **within the existing study sessions**, not in addition to the weekly time budget. Estimates are for selected material, not full courses.
+
+1. **Start here:** [Google Cloud: Five techniques to reach the efficient frontier of LLM inference](https://cloud.google.com/blog/topics/developers-practitioners/five-techniques-to-reach-the-efficient-frontier-of-llm-inference) — prefix reuse and routing (30 min).
+2. **Technical deep dive:** [NVIDIA: Chunked Prefill](https://developer.nvidia.com/blog/streamlining-ai-inference-performance-and-deployment-with-nvidia-tensorrt-llm-chunked-prefill/) — understand prefill interference (25 min).
+3. **Apply:** Design shared-prefix vs unique-prefix tests; isolate chunking from caching.
+
+**Optional:** [NVIDIA: Long-context attention co-design](https://developer.nvidia.com/blog/?p=120729) — roofline and GQA.
+
+Sources checked for relevance on 10 December 2026. Course access/registration may vary; no paid course is required. Commands and exercises have not been tested on your hardware.
+
 ## Optional deeper study
 
 [LMCache](https://github.com/LMCache/LMCache)
