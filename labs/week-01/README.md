@@ -1,0 +1,67 @@
+# Week 1 — Inference fundamentals
+
+[Course home](../../README.md) · [Next week](../week-02/README.md)
+
+## Goal
+
+Build intuition for the cost of generating a token.
+
+**Prerequisite:** Python and basic ML knowledge; no GPU required for this week.
+
+## Follow this order — required track
+
+Do not start optional readings until these sessions are complete. Split sessions across days as needed; estimates exclude unexpected setup/debugging.
+
+### Session 1 (45 min)
+
+- [ ] Read [Hugging Face cache strategies](https://huggingface.co/docs/transformers/en/kv_cache). Sketch input IDs → embedding → transformer → logits → next token. Explain prefill versus decode and why cache is useful.
+- [ ] Save notes and evidence before moving on.
+
+### Session 2 (60 min)
+
+- [ ] Read [inference optimization overview](https://huggingface.co/docs/transformers/main/optimization_overview). Calculate approximate weight memory N × bytes/weight and KV cache 2 × layers × KV heads × head dimension × tokens × bytes; inspect model config for GQA.
+- [ ] Save notes and evidence before moving on.
+
+### Session 3 (120 min)
+
+- [ ] Create a virtual environment and install PyTorch using its platform-specific instructions, then transformers. Load Qwen/Qwen2.5-0.5B-Instruct with AutoTokenizer and AutoModelForCausalLM; use eval(), inference_mode(), greedy generation and the chat template. Implement a manual loop with past_key_values or use generate with use_cache toggled. Check installed API signatures.
+- [ ] Save notes and evidence before moving on.
+
+### Session 4 (90 min)
+
+- [ ] Measure 32/128/512 input tokens and 32 generated tokens, cache on/off, three repetitions after warmup. Record actual token counts, wall time and GPU peak allocated memory if available. Synchronize CUDA at timing boundaries. Separate first forward pass and subsequent steps; CPU results are not GPU benchmarks.
+- [ ] Save notes and evidence before moving on.
+
+## Deliverables
+
+- [ ] `baseline.py`
+- [ ] `results.csv`
+- [ ] `notes.md`
+
+## Acceptance checks
+
+- [ ] All four sessions attempted in sequence; any blocked steps explicitly labeled.
+- [ ] Commands/configuration, versions, device and results recorded; no invented metrics.
+- [ ] Rerun the main exercise from a clean environment or document why it cannot be rerun.
+- [ ] Answer the questions below in your own words.
+- [ ] Commit deliverables and update the root progress checkbox only after completion.
+
+## Self-test / interview practice
+
+- Why is decode often bandwidth-bound?
+- How does GQA change cache size?
+- Why does long context increase memory?
+
+## Troubleshooting and constraints
+
+If the model does not fit, lower context length or use a smaller model; do not change precision mid-comparison. Use only public/synthetic data, keep credentials outside Git, and tear down paid resources after testing. Check command flags against the pinned installed version; documentation evolves.
+
+## Optional deeper study
+
+[PyTorch installation](https://pytorch.org/get-started/locally/) · [Attention Is All You Need](https://arxiv.org/abs/1706.03762)
+
+## Study log
+
+| Date | What I tried | Evidence | What I learned / blocker |
+|---|---|---|---|
+| | | | |
