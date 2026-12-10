@@ -1,0 +1,27 @@
+---
+title: Text to tokens to hidden states
+---
+import Playground from '@site/src/components/Playground';
+
+```mermaid
+flowchart TD
+ A["Why is the sky blue?"] --> B["Tokenizer: token IDs [B,S]"]
+ B --> C["Embedding lookup: [B,S,D]"]
+ C --> D["Transformer blocks × L"]
+ D --> E["Final normalization + last hidden state"]
+ E --> F["LM head: vocabulary logits"]
+ F --> G["Sampling / greedy selection"]
+ G --> H["Detokenize and stream"]
+ G --> I["Append token and reuse KV cache"]
+ I --> D
+```
+
+A tokenizer maps text pieces to integer IDs using a fixed vocabulary. Pieces need not be whole words. IDs are indices, not semantic magnitudes. Chat templates add role/control tokens before tokenization.
+
+For a toy prompt of six tokens and hidden width 4096, embedding lookup changes [1,6] into [1,6,4096]. A vocabulary of 128,000 needs an embedding matrix of shape [128000,4096]. The same token starts with the same learned vector; context changes its later hidden states. Think of "bank" in a river versus a financial context. Unlike pooled sentence embeddings in RAG, these are per-token hidden vectors.
+
+Position matters: "dog bites man" differs from "man bites dog". RoPE rotates query and key coordinate pairs according to position, encoding relative offsets in dot products. It is applied inside attention, not necessarily added to the embedding.
+
+### Interactive tokens explorer
+
+<Playground section="tokens" height={480} />
