@@ -57,6 +57,17 @@ Do not start optional readings until these sessions are complete. Split sessions
 
 If CUDA or wheels fail, use a matching supported image. Without GPU, study scheduler and run mock API tests only. Use only public/synthetic data, keep credentials outside Git, and tear down paid resources after testing. Check command flags against the pinned installed version; documentation evolves.
 
+## Hands-on reference repository / playbook
+
+**Primary reference (use during the existing implementation session):** [Nano-vLLM](https://github.com/GeeeekExplorer/nano-vllm)
+
+- [ ] Inspect the scheduler and block allocation implementation after running the official vLLM benchmark; draw a request lifecycle and identify continuous batching behavior.
+- [ ] Record the upstream URL, commit/tag used, what you adapted, and what you learned. Keep your own implementation and measured evidence.
+
+**Optional extension (only after completing the core lab):** [Fast & Efficient LLM Inference with vLLM](https://www.deeplearning.ai/courses/fast-and-efficient-llm-inference-with-vllm) — guided companion course; use the serving and metrics lessons.
+
+Review licenses and dependencies; pin upstream versions, inspect scripts before running, and do not provision paid infrastructure automatically. Examples are references, not verified executions in your environment.
+
 ## Optional deeper study
 
 [vLLM metrics](https://docs.vllm.ai/en/latest/design/metrics/)
