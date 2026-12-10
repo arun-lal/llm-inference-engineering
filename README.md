@@ -74,6 +74,27 @@ Each weekly README contains a primary reference exercise and optional extension.
 
 References reviewed December 2026; lab execution is not yet validated. Pin compatible releases and do not blindly run GPU provisioning scripts.
 
+## Curated technical blogs, courses and documentation
+
+The weekly READMEs now include a selected reading/course track with estimated reading time, an application exercise and optional deeper study. These replace or complement existing study sessions; they are not an additional syllabus.
+
+| Week | Recommended source | Focus |
+|---|---|---|
+| 1 | [Stanford CS336](https://cs336.stanford.edu/) · [NVIDIA inference optimization](https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/) | Inference fundamentals, memory |
+| 2 | [DeepLearning.AI vLLM course](https://www.deeplearning.ai/courses/fast-and-efficient-llm-inference-with-vllm) · [Inside vLLM](https://vllm.ai/blog/2025-09-05-anatomy-of-vllm) | Engine internals and benchmarking |
+| 3 | [Red Hat vLLM learning path](https://developers.redhat.com/index.php/learn/openshift-ai/get-started-vllm) | Serving and API deployment |
+| 4 | [Kubernetes Basics](https://kubernetes.io/docs/tutorials/kubernetes-basics/) | Orchestration |
+| 5 | [Prometheus tutorial](https://prometheus.io/docs/prometheus/latest/getting_started/) · [Grafana Fundamentals](https://grafana.com/tutorials/grafana-fundamentals/) | Metrics and dashboards |
+| 6 | [Google SRE: Handling Overload](https://sre.google/sre-book/handling-overload/) | Reliability |
+| 7 | [vLLM course](https://www.deeplearning.ai/courses/fast-and-efficient-llm-inference-with-vllm) · [GPU MODE](https://github.com/gpu-mode/lectures) (optional) | Quantization and GPU internals |
+| 8 | [Google Cloud inference efficient frontier](https://cloud.google.com/blog/topics/developers-practitioners/five-techniques-to-reach-the-efficient-frontier-of-llm-inference) | Caching and performance |
+| 9 | [Red Hat llm-d architecture](https://developers.redhat.com/articles/2025/05/20/llm-d-kubernetes-native-distributed-inferencing) | Kubernetes inference architecture |
+| 10 | [Red Hat distributed inference patterns](https://developers.redhat.com/articles/2026/06/24/optimizing-distributed-ai-inference-advanced-deployment-patterns) · [llm-d P/D guide](https://llm-d.ai/docs/well-lit-paths/foundations/pd-disaggregation) | Distributed inference |
+| 11 | [Microsoft Learn AKS](https://learn.microsoft.com/en-us/training/paths/deploy-monitor-apps-azure-kubernetes-service/) · [Terraform AKS quickstart](https://learn.microsoft.com/en-us/azure/aks/learn/quick-kubernetes-deploy-terraform) | Cloud and DevOps |
+| 12 | [Google SRE service best practices](https://sre.google/sre-book/service-best-practices/) | Production review and capstone |
+
+Source relevance reviewed 10 December 2026. Registration, course access, GPU availability and cloud charges vary. No paid course is required; external exercises are not yet executed in your environment.
+
 ## Weekly labs
 
 ### Week 1 — Inference fundamentals
