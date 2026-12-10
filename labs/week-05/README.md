@@ -56,6 +56,17 @@ Do not start optional readings until these sessions are complete. Split sessions
 
 If metrics are missing, inspect raw scrape endpoint, target status and version-specific labels. Mock GPU metrics must be marked synthetic. Use only public/synthetic data, keep credentials outside Git, and tear down paid resources after testing. Check command flags against the pinned installed version; documentation evolves.
 
+## Hands-on reference repository / playbook
+
+**Primary reference (use during the existing implementation session):** [vLLM production stack](https://github.com/vllm-project/production-stack)
+
+- [ ] Locate its monitoring configuration and compare its dashboards/scrape configuration with your Week 5 implementation; verify metric names on your own runtime.
+- [ ] Record the upstream URL, commit/tag used, what you adapted, and what you learned. Keep your own implementation and measured evidence.
+
+**Optional extension (only after completing the core lab):** [vLLM course](https://www.deeplearning.ai/courses/fast-and-efficient-llm-inference-with-vllm) — watch live batching and memory metrics.
+
+Review licenses and dependencies; pin upstream versions, inspect scripts before running, and do not provision paid infrastructure automatically. Examples are references, not verified executions in your environment.
+
 ## Optional deeper study
 
 [Grafana documentation](https://grafana.com/docs/)
