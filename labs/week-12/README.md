@@ -57,6 +57,12 @@ Do not start optional readings until these sessions are complete. Split sessions
 
 If no cloud/multi-GPU measurements, state the actual hardware and avoid claims of production readiness. Use only public/synthetic data, keep credentials outside Git, and tear down paid resources after testing. Check command flags against the pinned installed version; documentation evolves.
 
+## Hands-on reference repository / playbook
+
+**Primary:** [vLLM production stack](https://github.com/vllm-project/production-stack). Use its deployment, routing, cache and monitoring architecture as a review checklist; document differences from your own platform. Optional: [Hands-On LLM Serving and Optimization code](https://github.com/orca3/llm-model-inference).
+
+- [ ] Record the upstream revision, what you adapted and evidence from your own implementation. Check licenses, dependencies and costs before running examples.
+
 ## Optional deeper study
 
 [vLLM production stack](https://github.com/vllm-project/production-stack)
