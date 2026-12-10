@@ -56,6 +56,17 @@ Do not start optional readings until these sessions are complete. Split sessions
 
 If CRDs or gateway are missing, verify version compatibility and controller logs before changing manifests. Use only public/synthetic data, keep credentials outside Git, and tear down paid resources after testing. Check command flags against the pinned installed version; documentation evolves.
 
+## Hands-on reference repository / playbook
+
+**Primary reference (use during the existing implementation session):** [KServe repository](https://github.com/kserve/kserve) and [LLMInferenceService tutorials](https://kserve.github.io/website/docs/model-serving/generative-inference/llmisvc/tutorials)
+
+- [ ] Use the linked sample manifests from the KServe release matching your cluster. Start with the smallest supported example; inspect CRDs and generated resources before adapting it.
+- [ ] Record the upstream URL, commit/tag used, what you adapted, and what you learned. Keep your own implementation and measured evidence.
+
+**Optional extension (only after completing the core lab):** GPT-OSS-20B end-to-end KServe/llm-d guide in the tutorial index — architecture reading only unless hardware permits.
+
+Review licenses and dependencies; pin upstream versions, inspect scripts before running, and do not provision paid infrastructure automatically. Examples are references, not verified executions in your environment.
+
 ## Optional deeper study
 
 [KServe configuration](https://kserve.github.io/website/docs/model-serving/generative-inference/llmisvc/llmisvc-configuration)
