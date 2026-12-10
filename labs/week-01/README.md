@@ -67,6 +67,18 @@ If the model does not fit, lower context length or use a smaller model; do not c
 
 Review licenses and dependencies; pin upstream versions, inspect scripts before running, and do not provision paid infrastructure automatically. Examples are references, not verified executions in your environment.
 
+## Curated technical reading and course track
+
+Use these selections **within the existing study sessions**, not in addition to the weekly time budget. Estimates are for selected material, not full courses.
+
+1. **Start here:** [Stanford CS336 (2026)](https://cs336.stanford.edu/) — Lecture 10: Inference (selected sections; 45–60 min).
+2. **Technical deep dive:** [NVIDIA: Mastering LLM Techniques — Inference Optimization](https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/) — prefill/decode and weight/KV memory sections (25 min).
+3. **Apply:** Draw the execution path and calculate memory before coding.
+
+**Optional:** [GPU MODE lectures](https://github.com/gpu-mode/lectures) — compute/memory architecture; optional after the lab.
+
+Sources checked for relevance on 10 December 2026. Course access/registration may vary; no paid course is required. Commands and exercises have not been tested on your hardware.
+
 ## Optional deeper study
 
 [PyTorch installation](https://pytorch.org/get-started/locally/) · [Attention Is All You Need](https://arxiv.org/abs/1706.03762)
