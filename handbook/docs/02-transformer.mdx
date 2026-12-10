@@ -1,0 +1,46 @@
+---
+title: Inside a Transformer block
+---
+import Playground from '@site/src/components/Playground';
+
+```mermaid
+flowchart TD
+ X[Hidden states] --> N[RMSNorm]
+ N --> A[Multi-head causal self-attention]
+ A --> R[Residual addition]
+ X --> R
+ R --> N2[RMSNorm]
+ N2 --> M[Feed-forward / gated MLP]
+ M --> R2[Residual addition]
+ R --> R2
+ R2 --> Y[Next layer]
+```
+
+This is a common pre-norm design, not a universal architecture. Attention exchanges information across positions; the MLP transforms each position independently. Residual paths preserve information. A typical gated SwiGLU MLP uses two input projections, an elementwise gate and an output projection.
+
+### Q, K, V
+
+For hidden states X, Q=XWQ, K=XWK, V=XWV. Query describes what to match, key what can be matched, value what information is returned. These are learned projections, not literal words or explicit search queries.
+
+$$
+A=\operatorname{softmax}(QK^T/\sqrt{d_h}+M),\qquad O=AV
+$$
+
+The causal mask M is zero for allowed positions and negative infinity for future positions. Softmax operates over keys for each query. Example allowed positions:
+
+| Query / key | Why | is | the | sky | blue | ? |
+|---|---|---|---|---|---|---|
+| Why | ✓ | | | | | |
+| is | ✓ | ✓ | | | | |
+| the | ✓ | ✓ | ✓ | | | |
+| sky | ✓ | ✓ | ✓ | ✓ | | |
+| blue | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ? | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+For the query "blue", illustrative scaled scores [0.3,0.5,0.7,3.8,2.1] give softmax weights approximately [2.4%,2.9%,3.6%,77.0%,14.1%]. Multiply each value vector by its weight and sum. Real weights differ across layers and heads; attention is not a definitive explanation of model reasoning.
+
+Multi-head attention uses multiple projections. At width 4096 with 32 query heads, head width is typically 128. Concatenate head outputs and apply an output projection. MHA uses one KV head per query head; GQA shares KV heads among groups; MQA shares a single KV head. GQA/MQA reduce KV memory.
+
+### Interactive attention explorer
+
+<Playground section="attention" height={480} />
