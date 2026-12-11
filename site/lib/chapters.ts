@@ -60,10 +60,14 @@ function codeBlock(text: string, lang?: string) {
   return `<figure class="code"><div class="code__bar"><span class="code__lang">${escHtml(l || "text")}</span><button type="button" class="code__copy">Copy</button></div><pre><code class="hljs${l ? ` language-${escHtml(l)}` : ""}">${html}</code></pre></figure>\n`;
 }
 import katex from "katex";
-import { FIGURES, PLACEMENTS, WIDGET_NAMES } from "./figures";
+import { DRAWS, FIGURES, PLACEMENTS, WIDGET_NAMES, chapterCounts } from "./figures";
+import { locate } from "./site";
 
-// The chapter text still lives in visual-handbook/chapters.js (the deployed site's source).
-// It is read at build time, so both sites stay in step until the old one is retired.
+// Lesson text comes from two places, both read at build time:
+//   content/<slug>.md          lessons written for this notebook (Module 1 on), with figures and widgets
+//                              placed inline as <!--FIG:key--> and <!--WIDGET:name--> lines
+//   visual-handbook/chapters.js the earlier eight sections (also the /classic/ page's source); their figures
+//                              are placed by PLACEMENTS in lib/figures.ts
 type RawChapter = { slug: string; title: string; body: string; widgets: string[] };
 
 let cache: RawChapter[] | null = null;
@@ -73,14 +77,33 @@ function raw(): RawChapter[] {
   const sandbox: { window: { CHAPTERS?: RawChapter[] } } = { window: {} };
   vm.runInNewContext(fs.readFileSync(file, "utf8"), sandbox);
   cache = sandbox.window.CHAPTERS ?? [];
+  const dir = path.join(process.cwd(), "content");
+  if (fs.existsSync(dir))
+    for (const f of fs.readdirSync(dir).filter((f) => f.endsWith(".md")))
+      cache.push({ slug: f.slice(0, -3), title: "", body: fs.readFileSync(path.join(dir, f), "utf8").replace(/\r\n/g, "\n"), widgets: [] });
   return cache;
 }
+
+// the earlier text calls its parts "chapter 1" to "chapter 8"; they are now lessons spread over modules 2 to 6
+const OLD_ORDER = ["tokens", "transformer", "generation", "kv-cache", "architectures", "decoder-only", "optimizations", "labs"];
+
+/** How many diagrams and interactive figures a lesson shows, wherever its text comes from. */
+export function sectionCounts(slug: string) {
+  const c = raw().find((x) => x.slug === slug);
+  const base = chapterCounts(slug);
+  if (!c) return base;
+  const figs = [...c.body.matchAll(/<!--FIG:([\w-]+)-->/g)].map((m) => m[1]);
+  const widgets = [...c.body.matchAll(/<!--WIDGET:([\w-]+)-->/g)].length;
+  return { figures: base.figures + figs.reduce((n, k) => n + (DRAWS[k] ?? 1), 0), widgets: base.widgets + widgets };
+}
+export const moduleTotals = (slugs: string[]) =>
+  slugs.map(sectionCounts).reduce((a, c) => ({ figures: a.figures + c.figures, widgets: a.widgets + c.widgets }), { figures: 0, widgets: 0 });
 
 export type Heading = { id: string; text: string; level: 2 | 3 };
 export type Rendered = { parts: { html?: string; widget?: string }[]; headings: Heading[]; minutes: number };
 
 const slugify = (s: string) =>
-  s.toLowerCase().replace(/<[^>]+>/g, "").replace(/&[a-z]+;/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  s.toLowerCase().replace(/<[^>]+>/g, "").replace(/&#?[a-z0-9]+;/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 function math(src: string) {
   // keep fenced code untouched, render $$…$$ and $…$ with KaTeX
@@ -113,8 +136,7 @@ function afterFirstBlock(body: string, i: number) {
 export function chapterBySlug(slug: string): { title: string; rendered: Rendered } | null {
   const c = raw().find((x) => x.slug === slug);
   if (!c) return null;
-  // the text was written as eight chapters; on this site they are sections 1.1 to 1.8 of chapter 1
-  let body = c.body.replace(/\b([Cc])hapter (\d)\b/g, (_, c1: string, n: string) => `${c1 === "C" ? "S" : "s"}ection 1.${n}`);
+  let body = c.body.replace(/\b([Cc])hapter (\d)\b/g, (_, c1: string, n: string) => `${c1 === "C" ? "L" : "l"}esson ${locate(OLD_ORDER[+n - 1]).no}`);
   const mark = (items: string[]) => "\n\n" + items.map((k) => `<!--${WIDGET_NAMES.has(k) ? "WIDGET" : "FIG"}:${k}-->`).join("\n\n") + "\n\n";
   // insert from the bottom of the text up, so earlier positions stay valid
   const spots: { pos: number; text: string }[] = [];
@@ -141,7 +163,7 @@ export function chapterBySlug(slug: string): { title: string; rendered: Rendered
         const text = this.parser.parseInline(tokens);
         if (depth === 1) depth = 2;
         const id = slugify(text);
-        if (depth === 2 || depth === 3) headings.push({ id, text: text.replace(/<[^>]+>/g, ""), level: depth as 2 | 3 });
+        if (depth === 2 || depth === 3) headings.push({ id, text: text.replace(/<[^>]+>/g, "").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&"), level: depth as 2 | 3 });
         return `<h${depth} id="${id}">${text}</h${depth}>\n`;
       },
       code({ text, lang }) {

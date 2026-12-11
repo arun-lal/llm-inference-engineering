@@ -42,18 +42,25 @@ jobs:
         run: |
           # the previous site, kept for its playground until it is ported
           mkdir -p out/classic && cp -r ../visual-handbook/. out/classic/
-          # /tokens/ style deep links from the previous site
-          for slug in tokens transformer generation kv-cache architectures decoder-only optimizations labs; do
-            # each lands on its section in chapter 1
-            for dir in "out/$slug"; do
-              mkdir -p "$dir"
-              to="$(realpath --relative-to="$dir" out/llm-inference/$slug)/"
-              printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=%s"><link rel="canonical" href="%s"><a href="%s">Open section</a>' "$to" "$to" "$to" > "$dir/index.html"
-            done
+          # a refresh page at $1 that sends the reader to the site path $2
+          redirect() {
+            mkdir -p "out/$1"
+            to="$(realpath -m --relative-to="out/$1" "out/$2")/"
+            printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=%s"><link rel="canonical" href="%s"><a href="%s">Open the lesson</a>' "$to" "$to" "$to" > "out/$1/index.html"
+          }
+          # the earlier sections, now lessons in modules 2 to 6: old /tokens/ links and the short-lived
+          # /llm-inference/tokens/ links both land on the lesson's new page
+          for pair in tokens:transformer-internals transformer:transformer-internals generation:transformer-internals \
+                      architectures:transformer-internals decoder-only:transformer-internals kv-cache:inference-execution \
+                      optimizations:inference-optimization labs:production-infrastructure; do
+            slug="${pair%%:*}"; module="${pair#*:}"
+            redirect "$slug" "$module/$slug"
+            redirect "llm-inference/$slug" "$module/$slug"
           done
+          redirect llm-inference .
           mkdir -p out/playground
           printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../classic/playground.html"><a href="../classic/playground.html">Open playground</a>' > out/playground/index.html
-          test -s out/index.html && test -s out/llm-inference/index.html && test -s out/llm-inference/kv-cache/index.html
+          test -s out/index.html && test -s out/generation-decoding/top-p/index.html && test -s out/inference-execution/kv-cache/index.html && test -s out/kv-cache/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site/out

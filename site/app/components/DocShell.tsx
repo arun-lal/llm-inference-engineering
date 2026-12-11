@@ -4,7 +4,7 @@ import Sidebar from "./Sidebar";
 import type { Chapter } from "@/lib/site";
 import type { Heading } from "@/lib/chapters";
 
-/** A chapter or section page: the playbook tree on the left, the reading column beside it. */
+/** A module or lesson page: the notebook tree on the left, the reading column beside it. */
 export default function DocShell({ open, section, toc, children }: { open: Chapter; section?: string; toc?: Heading[]; children: React.ReactNode }) {
   return (
     <>

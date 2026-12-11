@@ -17,7 +17,7 @@ export default function SiteHeader({ side = false }: { side?: boolean }) {
           <span>{SITE.name}</span>
         </a>
         <nav className="site-nav" aria-label="Main">
-          <a href={href("/#contents")}>Chapters</a>
+          <a href={href("/#contents")}>Modules</a>
           <a href={SITE.repo}>GitHub</a>
         </nav>
       </div>

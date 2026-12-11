@@ -2,18 +2,18 @@ import { CHAPTERS, SITE, chapterHref, chapterNo, groupsOf, href, sectionHref, se
 import type { Heading } from "@/lib/chapters";
 
 /**
- * The playbook as a tree: every chapter is one line, and only the open chapter shows its groups and
- * sections; the section you are reading also lists its own headings. So it stays short as chapters grow.
+ * The notebook as a tree: every module is one line, and only the open module shows its groups and
+ * lessons; the lesson you are reading also lists its own headings. So it stays short as modules grow.
  */
 export default function Sidebar({ open, section, toc = [] }: { open: Chapter; section?: string; toc?: Heading[] }) {
   return (
-    <aside className="side" id="side" aria-label="Playbook contents">
+    <aside className="side" id="side" aria-label="Notebook contents">
       <a className="side__home" href={href("/")}>{SITE.name}</a>
       <ol className="side__chapters">
         {CHAPTERS.map((ch) => {
           const isOpen = ch === open;
           return (
-            <li key={ch.slug} className={isOpen ? "is-open" : undefined}>
+            <li key={ch.slug} className={[isOpen && "is-open", ch.status === "planned" && "is-planned"].filter(Boolean).join(" ") || undefined}>
               <a className="side__ch" href={chapterHref(ch)} aria-current={isOpen && !section ? "page" : undefined}>
                 <span className="side__n">{chapterNo(ch)}</span>
                 <span>{ch.short}</span>
@@ -50,7 +50,7 @@ export default function Sidebar({ open, section, toc = [] }: { open: Chapter; se
           );
         })}
       </ol>
-      <p className="side__more">More chapters are added as the study goes on.</p>
+      <p className="side__more">Lessons are added to each module as the study goes on.</p>
     </aside>
   );
 }

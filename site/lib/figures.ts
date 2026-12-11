@@ -3,6 +3,8 @@
 //   in = data: tokens, IDs, vectors, weights (highlighter yellow)   compute = a computation step (vermilion)
 //   mem = cache: state stored and reused (bottle green)            out = the result the figure ends in (ink tile)
 // Every caption carries a legend of the roles its figure uses.
+import { locate } from "./site";
+
 type Kind = "in" | "compute" | "mem" | "out";
 type Node = [label: string, detail?: string, kind?: Kind];
 
@@ -104,11 +106,11 @@ function pipelineDraw(map: boolean) {
     R(830, 66, 80, 40, "x-out", 8) + T(870, 91, "“The”", "inv b", 15),
   ];
   const L = [["Text", "the prompt"], ["Tokens", "(1, 7) IDs"], ["Embeddings", "(1, 7, 4096)"], ["32 blocks", "attention + MLP"], ["Logits", "(1, 128256)"], ["Next token", "sampled"]];
-  const SEC = [1, 1, 1, 2, 3, 3, 4];
+  const SEC = ["tokens", "tokens", "tokens", "transformer", "logits-softmax", "decoding", "kv-cache"].map((slug) => locate(slug).no);
   // each stage: its drawing and labels, and in the map a hit area that marks the chosen stage
   const stage = (i: number, inner: string, hit: [number, number, number, number], name: string) =>
     map
-      ? `<g class="cm-st" data-i="${i}" tabindex="0" role="button" aria-label="${esc(name)}, section 1.${SEC[i]}">${R(...hit, "cm-hit", 10)}${inner}${T(hit[0] + hit[2] - 8, hit[1] + 14, `§ 1.${SEC[i]}`, "mono muted cm-sec", 10, "end")}</g>`
+      ? `<g class="cm-st" data-i="${i}" tabindex="0" role="button" aria-label="${esc(name)}, lesson ${SEC[i]}">${R(...hit, "cm-hit", 10)}${inner}${T(hit[0] + hit[2] - 8, hit[1] + 14, `§ ${SEC[i]}`, "mono muted cm-sec", 10, "end")}</g>`
       : inner;
   let b = "";
   [[140, 174], [296, 330], [462, 515], [632, 662], [790, 828]].forEach(([p, q]) => (b += arrow(p + 4, 86, q - 4, 86)));
@@ -448,8 +450,303 @@ function servingFig() {
   return figure("Production inference serving", svg(b, 900, 220, "Requests are batched by a scheduler and run on a GPU in prefill and decode phases that share a paged KV cache; tokens stream back to each user"));
 }
 
+// ---------- Module 1: generation and decoding ----------
+// Probabilities and logits are data (yellow), anything that changes them is an operation (vermilion),
+// the chosen token is the result (ink), excluded tokens are empty (grey).
+const sm = (xs: number[], t = 1) => {
+  const m = Math.max(...xs), e = xs.map((x) => Math.exp((x - m) / t)), s = e.reduce((a, b) => a + b, 0);
+  return e.map((x) => x / s);
+};
+const dia = (cx: number, cy: number, w: number, h: number) =>
+  `<path d="M${cx} ${cy - h / 2}L${cx + w / 2} ${cy}L${cx} ${cy + h / 2}L${cx - w / 2} ${cy}Z" class="w"/>`;
+const tw = (s: string, size = 13) => s.length * size * 0.56 + 18; // rough chip width for a word
+const pct = (p: number, d = 0) => `${(p * 100).toFixed(d)}%`;
+
+/** 1.1 Each step adds one token to the context: a tape that grows, scored and chosen one token at a time. */
+function nextTokenFig() {
+  const PROMPT = ["The", "capital", "of", "Germany", "is"];
+  const STEPS: { gen: string[]; cands: [string, number][] }[] = [
+    { gen: [], cands: [["Berlin", 0.94], ["Munich", 0.03], ["Frankfurt", 0.02]] },
+    { gen: ["Berlin"], cands: [[".", 0.81], [",", 0.12], ["and", 0.04]] },
+    { gen: ["Berlin", "."], cands: [["<EOS>", 0.97], ["It", 0.02], ["The", 0.01]] },
+  ];
+  let b = "";
+  STEPS.forEach((st, r) => {
+    const y = 26 + r * 84;
+    b += T(20, y + 21, `step ${r + 1}`, "mono muted", 11, "start");
+    let x = 76;
+    [...PROMPT, ...st.gen].forEach((w, i) => {
+      const gen = i >= PROMPT.length;
+      const wd = tw(w, 12);
+      b += R(x, y + 4, wd, 26, gen ? "x-out" : "w", 5) + T(x + wd / 2, y + 21, w, gen ? "inv b" : "", 12);
+      x += wd + 4;
+    });
+    b += arrow(x + 6, y + 17, 452, y + 17);
+    b += R(456, y + 1, 64, 32, "x-compute", 6) + T(488, y + 22, "LLM", "inv b", 12);
+    b += arrow(524, y + 17, 556, y + 17);
+    st.cands.forEach(([w, p], k) => {
+      const yy = y - 2 + k * 14;
+      b += T(612, yy + 10, w, "mono", 10.5, "end") + R(618, yy + 1, Math.max(2, p * 150), 10, k ? "x-in" : "x-out", 2);
+      b += T(624 + Math.max(2, p * 150), yy + 10, pct(p), "mono muted", 10, "start");
+    });
+    b += arrow(800, y + 17, 822, y + 17);
+    const chosen = st.cands[0][0];
+    b += R(826, y + 2, 92, 30, "x-out", 6) + T(872, y + 22, chosen, "inv b", 13);
+    if (r < STEPS.length - 1) b += route([[872, y + 34], [872, y + 50], [100, y + 50], [100, y + 86]], "ln-f");
+  });
+  b += T(486, 262, "the chosen token is appended to the context, and the model runs again", "mono muted", 11);
+  return figure(
+    "Autoregressive generation",
+    svg(b, 940, 272, "Three steps: the model reads the prompt and scores candidates, Berlin is chosen and appended; then a full stop; then the end-of-sequence token"),
+    "illustrative probabilities; each chosen token joins the context of the next step",
+  );
+}
+
+/** 1.2 Logits come out of the LM head as raw scores, positive or negative. */
+function logitsFig() {
+  let b = "";
+  b += R(20, 74, 150, 48, "w", 8) + T(95, 94, "The capital of", "", 12.5) + T(95, 111, "Germany is", "", 12.5);
+  b += arrow(174, 98, 206, 98);
+  b += R(210, 74, 116, 48, "x-compute", 8) + T(268, 95, "Transformer", "inv b", 12.5) + T(268, 111, "layers", "inv", 11.5);
+  b += arrow(330, 98, 358, 98);
+  b += R(362, 74, 86, 48, "x-compute", 8) + T(405, 103, "LM head", "inv b", 12.5);
+  b += arrow(452, 98, 484, 98);
+  const Z = 640, S = 22;
+  const L: [string, number][] = [["Berlin", 8.2], ["Munich", 4.5], ["Frankfurt", 3.8], ["London", 1.2], ["Apple", -2.1]];
+  b += `<path d="M${Z} 26V174" class="ln-mm"/>` + T(Z, 190, "0", "mono muted", 10.5);
+  L.forEach(([w, z], i) => {
+    const y = 30 + i * 28;
+    const x = z >= 0 ? Z : Z + z * S;
+    b += T(560, y + 14, w, "", 12.5, "end") + R(x, y + 2, Math.abs(z) * S, 16, z >= 0 ? "x-in" : "s-in", 2);
+    b += T(z >= 0 ? Z + z * S + 6 : Z + 6, y + 15, z.toFixed(1), "mono", 11, "start");
+  });
+  b += T(Z, 212, "logits: raw scores, not probabilities yet", "mono muted", 11);
+  return figure(
+    "Logits for a simplified vocabulary",
+    svg(b, 900, 222, "The prompt passes through the transformer layers and the LM head, which output a raw score for each token: Berlin 8.2, Munich 4.5, Frankfurt 3.8, London 1.2, Apple minus 2.1"),
+    "one score for every token in the vocabulary, here five of them",
+  );
+}
+
+/** 1.2 Softmax worked through: exponentiate, add up, divide. */
+function softmaxCalcFig() {
+  const L: [string, number][] = [["Berlin", 3], ["Munich", 2], ["London", 1]];
+  const P = sm(L.map((x) => x[1]));
+  let b = "";
+  const C = [150, 300, 470, 640];
+  ["logit z", "eᶻ", "eᶻ ÷ 30.20", "probability"].forEach((h, i) => (b += T(C[i], 22, h, "mono muted", 11)));
+  b += R(196, 30, 58, 20, "x-compute", 10) + T(225, 44, "exp", "inv b", 11);
+  b += R(362, 30, 76, 20, "x-compute", 10) + T(400, 44, "÷ total", "inv b", 11);
+  L.forEach(([w, z], i) => {
+    const y = 62 + i * 40;
+    b += T(70, y + 19, w, "b", 13, "end");
+    b += R(C[0] - 26, y + 3, 52, 26, "s-in", 5) + T(C[0], y + 21, z, "mono", 13);
+    b += arrow(C[0] + 30, y + 16, C[1] - 40, y + 16);
+    b += R(C[1] - 36, y + 3, 72, 26, "s-in", 5) + T(C[1], y + 21, Math.exp(z).toFixed(2), "mono", 13);
+    b += arrow(C[1] + 40, y + 16, C[2] - 56, y + 16);
+    b += T(C[2], y + 21, `${Math.exp(z).toFixed(2)} ÷ 30.20`, "mono", 12);
+    b += arrow(C[2] + 62, y + 16, 562, y + 16);
+    b += R(566, y + 5, P[i] * 220, 22, "x-in", 3) + T(572 + P[i] * 220, y + 21, pct(P[i], 1), "mono b", 12, "start");
+  });
+  b += T(390, 196, "20.09 + 7.39 + 2.72 ≈ 30.20, so the three probabilities add up to 100%", "mono muted", 11);
+  return figure("Softmax by hand", svg(b, 860, 206, "Logits 3, 2 and 1 are exponentiated to 20.09, 7.39 and 2.72, divided by their total 30.20, giving 66.5, 24.5 and 9.0 percent"), "values shown are rounded; the probabilities use full precision");
+}
+
+/** 1.3 Greedy decoding takes the arg max. */
+function greedyFig() {
+  const L: [string, number][] = [["Berlin", 0.7], ["Munich", 0.15], ["Frankfurt", 0.1], ["Hamburg", 0.05]];
+  let b = R(20, 14, 236, 30, "w", 6) + T(138, 34, "The capital of Germany is …", "", 12.5);
+  L.forEach(([w, p], i) => {
+    const x = 60 + i * 64, h = p * 150;
+    b += R(x, 190 - h, 40, h, i ? "x-in" : "x-out", 3) + T(x + 20, 184 - h, pct(p), "mono", 11) + T(x + 20, 208, w, "", 11.5);
+  });
+  b += `<path d="M28 190H316" class="ln-mm"/>`;
+  b += R(330, 76, 96, 26, "x-compute", 13) + T(378, 94, "arg max", "inv b", 12);
+  b += arrow(326, 89, 106, 89);
+  b += arrow(430, 89, 470, 89);
+  b += R(474, 72, 110, 34, "x-out", 6) + T(529, 94, "Berlin", "inv b", 14);
+  b += T(529, 126, "always the top token", "mono muted", 11);
+  return figure("Greedy decoding", svg(b, 620, 222, "Berlin 70, Munich 15, Frankfurt 10, Hamburg 5 percent; arg max picks the tallest bar, Berlin, every time"));
+}
+
+/** 1.4 The same logits at three temperatures. */
+function tempCompareFig() {
+  const Z = [3, 2, 1, 0], N = ["B", "M", "F", "H"];
+  let b = "";
+  [[0.5, "sharper"], [1, "original"], [2, "flatter"]].forEach(([t, word], k) => {
+    const x0 = 30 + k * 290, P = sm(Z, t as number);
+    b += R(x0 + 48, 10, 120, 24, "x-compute", 12) + T(x0 + 108, 27, `÷ T = ${(t as number).toFixed(1)}`, "inv b", 12);
+    P.forEach((p, i) => {
+      const x = x0 + 18 + i * 46, h = p * 140;
+      b += R(x, 180 - h, 32, h, "x-in", 3) + T(x + 16, 174 - h, pct(p), "mono", 10.5) + T(x + 16, 196, N[i], "mono muted", 11);
+    });
+    b += `<path d="M${x0} 180H${x0 + 214}" class="ln-mm"/>` + T(x0 + 108, 222, word as string, "b", 13);
+  });
+  return figure("One set of logits at three temperatures", svg(b, 880, 232, "Logits 3, 2, 1, 0 for Berlin, Munich, Frankfurt and Hamburg. At temperature 0.5 Berlin takes 86 percent; at 1, 64 percent; at 2, 44 percent"), "logits 3, 2, 1 and 0 for Berlin, Munich, Frankfurt and Hamburg");
+}
+
+/** 1.5 The distribution at each stage of the sampling pipeline, Top-K in the middle. */
+function topkPipeFig() {
+  const LOG = [3.2, 2.5, 1.8, 1.2, 0.8, 0.1];
+  const scaled = LOG.map((z) => z / 0.8);
+  const kept = sm(LOG.slice(0, 3), 0.8);
+  const st: { name: string; sub: string; bars: number[]; cls: (i: number) => string }[] = [
+    { name: "Logits", sub: "from the model", bars: LOG.map((z) => z / 4), cls: () => "x-in" },
+    { name: "Scaled", sub: "logits ÷ T", bars: scaled.map((z) => z / 4.2), cls: () => "x-in" },
+    { name: "Top 3 kept", sub: "the rest dropped", bars: scaled.map((z) => z / 4.2), cls: (i) => (i < 3 ? "x-in" : "g") },
+    { name: "Probabilities", sub: "softmax, sums to 1", bars: [...kept, 0, 0, 0], cls: () => "x-in" },
+    { name: "Drawn", sub: "one sample", bars: [...kept, 0, 0, 0], cls: (i) => (i === 0 ? "x-out" : "x-in") },
+  ];
+  const OPS = ["÷ T", "Top-K", "softmax", "sample"];
+  let b = "";
+  st.forEach((s, k) => {
+    const x0 = 20 + k * 166;
+    b += R(x0, 40, 118, 104, k === 2 ? "s-compute" : "w", 8);
+    s.bars.forEach((v, i) => {
+      const h = Math.max(v > 0 ? 3 : 2, v * 72);
+      b += R(x0 + 14 + i * 16, 130 - h, 11, h, v > 0 ? s.cls(i) : "g", 2);
+    });
+    b += T(x0 + 59, 166, s.name, "b", 13) + T(x0 + 59, 184, s.sub, "mono muted", 10.5);
+    if (k < OPS.length) {
+      b += arrow(x0 + 122, 92, x0 + 162, 92);
+      b += R(x0 + 112, 14, 60, 22, "x-compute", 11) + T(x0 + 142, 29, OPS[k], "inv b", 11);
+    }
+  });
+  b += arrow(806, 92, 830, 92) + R(834, 74, 86, 36, "x-out", 6) + T(877, 97, "Berlin", "inv b", 13);
+  return figure("Where Top-K sits in the sampling pipeline", svg(b, 940, 198, "Six logits are divided by the temperature, Top-K keeps the three highest, softmax turns them into probabilities that sum to one, and one token, Berlin, is drawn"), "a typical order when filtering logits; each panel is the distribution after that step");
+}
+
+/** 1.6 The same Top-P keeps one token when the model is sure and four when it is not. */
+function topPAdaptiveFig() {
+  const CASES: { name: string; p: number[] }[] = [
+    { name: "Strongly concentrated", p: [90, 5, 3, 1, 1] },
+    { name: "More uncertain", p: [30, 25, 20, 15, 10] },
+  ];
+  let b = "";
+  CASES.forEach((c, k) => {
+    const x0 = 30 + k * 450, W = 380;
+    let cum = 0, keep = 0;
+    c.p.forEach((v) => { if (cum < 80) keep++; cum += v; });
+    b += T(x0, 26, c.name, "b", 14, "start");
+    let x = x0;
+    c.p.forEach((v, i) => {
+      const w = (v / 100) * W;
+      b += R(x, 44, w - 2, 34, i < keep ? "x-in" : "g", 2);
+      if (w > 26) b += T(x + w / 2 - 1, 66, `${v}%`, "mono", 10.5);
+      x += w;
+    });
+    const tx = x0 + 0.8 * W;
+    b += `<path d="M${tx} 36V88" class="l-compute" stroke-width="2" stroke-dasharray="4 3" fill="none"/>` + T(tx, 102, "0.8", "mono", 11);
+    b += T(x0, 130, `${keep} ${keep === 1 ? "token" : "tokens"} kept`, "b", 13, "start");
+    b += T(x0, 148, keep === 1 ? "one token already passes 80%" : "four tokens are needed to reach 80%", "mono muted", 11, "start");
+  });
+  return figure("Top-P = 0.8 on two different distributions", svg(b, 900, 160, "With top-p 0.8, a distribution of 90, 5, 3, 1 and 1 percent keeps one token, while 30, 25, 20, 15 and 10 percent keeps four"), "the dashed line is the threshold; yellow tokens are kept, grey ones dropped");
+}
+
+/** 1.7 What each penalty subtracts, at strength 0.5. */
+function penaltyCompareFig() {
+  const L: [string, number][] = [["AI", 4], ["technology", 2], ["systems", 1], ["innovation", 0]];
+  const S = 150;
+  let b = R(150, 12, 14, 10, "x-compute", 2) + T(170, 21, "frequency: 0.5 × count", "mono", 11, "start");
+  b += R(360, 12, 14, 10, "s-compute", 2) + T(380, 21, "presence: 0.5 if seen at all", "mono", 11, "start");
+  L.forEach(([w, c], i) => {
+    const y = 40 + i * 44;
+    const f = 0.5 * c, p = c > 0 ? 0.5 : 0;
+    b += T(130, y + 13, w, "b", 13, "end") + T(130, y + 29, `seen ${c}×`, "mono muted", 10.5, "end");
+    b += R(150, y + 2, Math.max(1, f * S), 13, f ? "x-compute" : "g", 2) + T(156 + f * S, y + 13, f ? `−${f.toFixed(1)}` : "0", "mono", 10.5, "start");
+    b += R(150, y + 18, Math.max(1, p * S), 13, p ? "s-compute" : "g", 2) + T(156 + p * S, y + 29, p ? `−${p.toFixed(1)}` : "0", "mono", 10.5, "start");
+  });
+  b += `<path d="M150 34V212" class="ln-mm"/>`;
+  return figure("Frequency against presence penalty", svg(b, 640, 222, "At strength 0.5, the frequency penalty subtracts 2.0 from AI, seen four times, 1.0 from technology and 0.5 from systems; the presence penalty subtracts 0.5 from each token seen at least once"), "the amount subtracted from each original logit");
+}
+
+/** 1.8 A stop sequence ends generation and is cut from the returned text. */
+function stopSeqFig() {
+  const TOK = ["The", " capital", " is", " Berlin", ".", "\\n", "END"];
+  let b = T(20, 26, "generated tokens", "mono muted", 11, "start");
+  let x = 20;
+  TOK.forEach((t, i) => {
+    const end = i === TOK.length - 1, wd = tw(t.trim() || "\\n", 12.5);
+    b += R(x, 38, wd, 30, end ? "s-compute" : "x-in", 5) + T(x + wd / 2, 58, t.trim() || "\\n", end ? "b" : "", 12.5);
+    x += wd + 4;
+  });
+  b += R(x + 10, 40, 150, 26, "x-compute", 13) + T(x + 85, 58, "stop sequence matched", "inv b", 11);
+  b += route([[220, 72], [220, 104]], "ln");
+  b += T(20, 98, "returned output", "mono muted", 11, "start");
+  b += R(20, 108, 260, 36, "x-out", 6) + T(150, 131, "The capital is Berlin.", "inv b", 13.5);
+  b += T(296, 131, "END itself is not returned", "mono muted", 11, "start");
+  return figure("A stop sequence", svg(b, 760, 156, "The model generates The capital is Berlin, a newline and END; the configured stop sequence END matches, generation stops and the returned text is The capital is Berlin"), "configured by the application, here END");
+}
+
+/** 1.8 The engine's decision after each token. */
+function stopFlowFig() {
+  let b = "";
+  b += R(20, 46, 130, 40, "x-compute", 8) + T(85, 71, "Select next token", "inv b", 12);
+  b += arrow(154, 66, 186, 66);
+  b += dia(244, 66, 112, 60) + T(244, 71, "EOS token?", "b", 12);
+  b += arrow(300, 66, 334, 66) + T(316, 58, "no", "mono muted", 10.5);
+  b += R(338, 46, 120, 40, "w", 8) + T(398, 71, "Append token", "", 12.5);
+  b += arrow(462, 66, 494, 66);
+  b += dia(564, 66, 136, 64) + T(564, 63, "Stop sequence", "b", 11.5) + T(564, 77, "matched?", "b", 11.5);
+  b += arrow(632, 66, 664, 66) + T(648, 58, "no", "mono muted", 10.5);
+  b += dia(734, 66, 136, 64) + T(734, 63, "Token budget", "b", 11.5) + T(734, 77, "used up?", "b", 11.5);
+  // every yes goes down to stop
+  [244, 564, 734].forEach((x) => (b += route([[x, 98], [x, 168]], "ln") + T(x + 8, 132, "yes", "mono muted", 10.5, "start")));
+  b += `<path d="M244 168H734" class="ln"/>`;
+  b += R(424, 178, 130, 38, "x-out", 8) + T(489, 202, "Stop generation", "inv b", 12.5);
+  b += `<path d="M489 168V178" class="ln"/>`;
+  // no budget left? not yet: go round again
+  b += route([[802, 66], [850, 66], [850, 20], [85, 20], [85, 42]], "ln-f") + T(468, 14, "no: repeat for the next token", "mono muted", 10.5);
+  return figure("How the engine decides to stop", svg(b, 880, 226, "After selecting a token: if it is EOS, stop; otherwise append it; if a stop sequence matched, stop; if the token budget is used up, stop; otherwise repeat"));
+}
+
+/** 1.9 The whole loop: prompt to logits, the decoding pipeline, the stop check, and round again. */
+function genLoopFig() {
+  let b = "";
+  b += R(20, 94, 112, 50, "w", 8) + T(76, 115, "Prompt", "b", 12.5) + T(76, 132, "text", "mono muted", 10.5);
+  b += arrow(136, 119, 160, 119);
+  b += R(164, 94, 98, 50, "x-compute", 8) + T(213, 115, "Tokenizer", "inv b", 12.5) + T(213, 132, "text → IDs", "inv mono", 10);
+  b += arrow(266, 119, 290, 119);
+  b += R(294, 94, 120, 50, "x-compute", 8) + T(354, 115, "Transformer", "inv b", 12.5) + T(354, 132, "+ LM head", "inv", 11);
+  b += arrow(418, 119, 446, 119) + T(432, 110, "logits", "mono muted", 10);
+  // the decoding pipeline, run by the engine
+  const STEPS = ["Penalties", "÷ temperature", "Top-K filter", "Softmax", "Top-P + renormalize", "Sample or arg max"];
+  b += R(450, 10, 186, 220, "w", 10) + T(543, 30, "decoding pipeline", "mono muted", 10.5);
+  STEPS.forEach((s, i) => {
+    const y = 40 + i * 31;
+    b += R(464, y, 158, 23, i === 5 ? "x-compute" : "s-compute", 5) + T(543, y + 16, s, i === 5 ? "inv b" : "", 11.5);
+    if (i < STEPS.length - 1) b += `<path d="M543 ${y + 23}V${y + 31}" class="ln"/>`;
+  });
+  b += arrow(640, 119, 668, 119);
+  b += R(672, 102, 74, 34, "x-out", 6) + T(709, 124, "token", "inv b", 12.5);
+  b += arrow(750, 119, 764, 119);
+  b += dia(816, 119, 96, 62) + T(816, 115, "EOS, stop seq", "b", 10.5) + T(816, 128, "or budget?", "b", 10.5);
+  b += arrow(866, 119, 888, 119) + T(877, 110, "yes", "mono muted", 10.5);
+  b += R(892, 102, 60, 34, "x-out", 6) + T(922, 124, "Output", "inv b", 11.5);
+  b += route([[816, 152], [816, 254], [354, 254], [354, 148]], "ln-f") + T(824, 176, "no", "mono muted", 10.5, "start");
+  b += T(630, 248, "append the token to the context and run the model again", "mono muted", 11);
+  return figure(
+    "The complete generation loop",
+    svg(b, 960, 264, "The prompt is tokenized and run through the transformer and LM head to logits; the decoding pipeline applies penalties, temperature, Top-K, softmax, Top-P and sampling to pick one token; if it is EOS, a stop sequence or the budget is used up the output is returned, otherwise the token is appended and the model runs again"),
+    "an illustrative order; engines may combine or reorder some steps",
+  );
+}
+
 /** Figures by key. Chapters place them by heading in PLACEMENTS below. */
 export const FIGURES: Record<string, () => string> = {
+  // module 1
+  nexttoken: nextTokenFig,
+  logits: logitsFig,
+  softmaxcalc: softmaxCalcFig,
+  greedy: greedyFig,
+  tempcompare: tempCompareFig,
+  topkpipe: topkPipeFig,
+  "topp-adaptive": topPAdaptiveFig,
+  penaltycompare: penaltyCompareFig,
+  stopseq: stopSeqFig,
+  stopflow: stopFlowFig,
+  genloop: genLoopFig,
+  // modules 2 to 6
   pipeline: pipelineFig,
   tokens: tokenFig,
   embeddings: () => matrixFig() + bankFig(),
@@ -472,7 +769,10 @@ export const FIGURES: Record<string, () => string> = {
 };
 
 /** Interactive widgets are React components; the chapter page maps these names to them. */
-export const WIDGET_NAMES = new Set(["cache", "memory", "attention-calc", "paged"]);
+export const WIDGET_NAMES = new Set([
+  "cache", "memory", "attention-calc", "paged",
+  "softmax", "sampling", "temperature", "topk", "topp", "frequency", "eos", "budget", "engine",
+]);
 
 /**
  * Where each chapter's figures and widgets go. `at` is a heading (or line) in the chapter text:
@@ -515,7 +815,7 @@ export const PLACEMENTS: Record<string, { at: string; items: string[] }[]> = {
   ],
 };
 
-const DRAWS: Record<string, number> = { embeddings: 2, cross: 2 }; // keys that draw two figures
+export const DRAWS: Record<string, number> = { embeddings: 2, cross: 2 }; // keys that draw two figures
 
 /** How many diagrams and experiments each chapter shows (the landing contents and hero read it). */
 export function chapterCounts(slug: string) {
@@ -542,5 +842,10 @@ export const thumbFor = (slug: string) => (THUMBS[slug] ? FIGURES[THUMBS[slug]](
 export function chapterTotals(sectionSlugs: string[]) {
   return sectionSlugs.map(chapterCounts).reduce((a, c) => ({ figures: a.figures + c.figures, widgets: a.widgets + c.widgets }), { figures: 0, widgets: 0 });
 }
-const CHAPTER_THUMBS: Record<string, string> = { "llm-inference": "pipeline" };
+const CHAPTER_THUMBS: Record<string, string> = {
+  "generation-decoding": "genloop",
+  "transformer-internals": "block",
+  "inference-execution": "kvloop",
+  "inference-optimization": "serving",
+};
 export const chapterThumbFor = (slug: string) => (CHAPTER_THUMBS[slug] ? FIGURES[CHAPTER_THUMBS[slug]]() : "");

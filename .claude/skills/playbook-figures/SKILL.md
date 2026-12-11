@@ -1,13 +1,13 @@
 ---
 name: playbook-figures
-description: House style and workflow for the AI Engineering study playbook in this repo (site/, a Next.js static export). Use it whenever you add or change a chapter, a section, a block diagram, a figure, a code block or an interactive widget for the playbook, or when the user asks for a new topic, "draw this", "add a diagram", "make it match the other chapters", or says a figure looks dull, inconsistent or off-palette. It covers the four-colour role palette, the SVG figure kit in site/lib/figures.ts, how to pick a diagram form for an idea, captions and legends, code blocks, and how a new chapter is wired into lib/site.ts and visual-handbook/chapters.js.
+description: House style and workflow for the AI Engineering study playbook in this repo (site/, a Next.js static export). Use it whenever you add or change a module, a lesson, a block diagram, a figure, a code block or an interactive widget for the playbook, or when the user asks for a new topic, "draw this", "add a diagram", "make it match the other lessons", or says a figure looks dull, inconsistent or off-palette. It covers the four-colour role palette, the SVG figure kit in site/lib/figures.ts, how to pick a diagram form for an idea, captions and legends, code blocks, and how a new lesson or module is wired into lib/site.ts and site/content/.
 ---
 
-# AI Engineering playbook: figures and chapters
+# AI Engineering notebook: figures, lessons and modules
 
 The playbook is a personal study notebook in the spirit of distill.pub: white page, a reading column,
-figures that break out wider than the text, a sidebar of chapters → sections. It is **not** a SaaS
-site or docs portal. Everything new should look like it was drawn by the same hand as chapter 1.
+figures that break out wider than the text, a sidebar of modules → lessons. It is **not** a SaaS
+site or docs portal. Everything new should look like it was drawn by the same hand as Module 1.
 
 Before drawing, open `site/lib/figures.ts` and read two or three existing figures close to what you
 need (`pipelineFig`, `blockFig`, `kvloopFig`, `prefixFig`, `servingFig` are good models). Copying
@@ -16,7 +16,7 @@ their proportions is the fastest way to stay consistent.
 ## 1. Colour is a role, never decoration
 
 Four roles, the same meaning in every figure, widget and badge. A reader learns them once in
-chapter 1 and can then read any figure at a glance, so never repaint a role for variety.
+Module 1 and can then read any figure at a glance, so never repaint a role for variety.
 
 | Role (`Kind`) | Means | Solid | Tint | Legend word |
 |---|---|---|---|---|
@@ -106,8 +106,8 @@ Layout habits that keep figures feeling the same:
    `at` can be `"PLACEHOLDER"` (the text's `VISUALPLACEHOLDER`), `"START"`, or
    `"BEFORE ### Heading"`. The figure lands after that heading's first paragraph.
 3. If one key draws two figures, add it to `DRAWS` so counts stay right.
-4. Optionally make it the section's front-page thumbnail in `THUMBS`, or a chapter's in
-   `CHAPTER_THUMBS`.
+4. Optionally make it the section's front-page thumbnail in `THUMBS`, or a module's in
+   `CHAPTER_THUMBS`. In a `content/*.md` lesson, skip `PLACEMENTS` and put `<!--FIG:key-->` in the text.
 
 Interactive widgets are React components in `site/app/components/` (see `PrefillDecode`,
 `AttentionCalc`, `KvCalculator`, `PagedBlocks`): light `app-win` panel, ink selection, role colours
@@ -126,21 +126,32 @@ place the role palette does not apply). Always tag the fence with its language (
 Registered languages: python, bash, json, yaml; register another in `chapters.ts` before using it.
 Inline `code` gets a yellow highlighter tint.
 
-## 7. Adding a chapter
+## 7. Adding a lesson or a module
 
-The structure is playbook → chapters → sections, numbered by order (Chapter 2, sections 2.1, 2.2…).
+The structure is notebook → six modules → lessons, numbered by order (Module 2, lessons 2.1, 2.2…).
+Each module answers one engineering question (`question` in `site/lib/site.ts`): 1 generation and
+decoding, 2 transformer internals, 3 inference execution, 4 inference optimization, 5 model serving,
+6 production infrastructure. A module has a `status`: `complete`, `early notes` or `planned`
+(no lessons yet; its `line` lists the topics, shown as "What this module will cover").
 
-1. **Text**: add each section as an object to `visual-handbook/chapters.js`
-   (`{ slug, title, body, widgets: [] }`; `body` is markdown with `$math$`, tables, fenced code,
-   `VISUALPLACEHOLDER` where the opening figure goes). Section slugs must be unique across the book.
-   The deploy workflow (`.github/workflows/handbook-pages.yml`) checks `window.CHAPTERS.length===8`:
-   update that number in the same change.
-2. **Structure**: in `site/lib/site.ts` append to `CHAPTERS`:
-   `{ slug, title, short, line, groups: [...], sections: [{ slug, title, line, group }] }`.
-   Groups are 2–4 named stages of the chapter; `line` is one plain sentence.
-3. **Figures**: follow 2–5; give the chapter a map/thumbnail in `CHAPTER_THUMBS`.
-4. Text that says "chapter N" is rewritten to "section 1.N" in `chapters.ts`; check the regex
-   still does the right thing once there is more than one chapter.
+1. **Text**: write each new lesson as `site/content/<slug>.md` (the filename is the slug; Module 1 is
+   the model). Markdown with `$math$`/`$$math$$`, tables, fenced code, and markers on their own line:
+   `<!--FIG:key-->` for a figure and `<!--WIDGET:name-->` for an experiment. Study notes are a
+   blockquote starting `**Pause.**` or `**Remember.**`, styled as a quiet note box. Follow the
+   lesson rhythm: intuition, then notation (a symbol table), then a worked number example, then code.
+   Older lessons still live in `visual-handbook/chapters.js` and are placed with `PLACEMENTS`;
+   don't add new text there (the deploy workflow checks that file's length is 8).
+2. **Structure**: add the lesson to its module in `site/lib/site.ts`:
+   `{ slug, title, line, group }`, with `group` one of the module's 2–4 `groups`. Slugs are unique
+   across the notebook. Promote the module's `status` when it is done.
+3. **Links**: never hard-code a lesson number. `locate(slug)` returns `{ ch, s, no, href }`; the
+   map (`ChapterMap.tsx`), the pipeline figure's "§" labels and module pages all use it, so moving a
+   lesson renumbers everything. Old flat URLs are redirected in the deploy workflow's pairs list:
+   add a pair if you move a lesson that already shipped.
+4. **Figures**: follow 2–5; give a module a thumbnail in `CHAPTER_THUMBS`.
+5. **Experiments** for decoding-style ideas reuse the parts in `app/components/Decoding.tsx`
+   (`Bar`, `Slider`, the `dw-*` classes): yellow probability bars, ink for the top or chosen
+   token, grey for excluded, vermilion for whatever changed a score.
 
 ## 8. Check what you drew
 
